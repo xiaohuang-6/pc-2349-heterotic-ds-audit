@@ -162,18 +162,19 @@ def main() -> int:
 
     # AUD-08: 2212.03876v2 Eqs. (4.24)-(4.29) Shenker linear-multiplet control check
     ex_list = t3["shenker_linear_multiplet_audit"]["examples"]
-    max_f = max(abs(arb(e["f_at_ell"])) for e in ex_list)
+    max_f_e8 = max(abs(arb(e["f_at_ell_E8_min"])) for e in ex_list)
+    max_f_trunc = max(abs(arb(e["f_at_ell_from_truncated_g4"])) for e in ex_list)
     max_g4 = max(arb(e["g4_reported"]) for e in ex_list)
     all_no_ghost = all(e["no_ghost_1_plus_lgp_pos"] for e in ex_list)
     checks.append({
         "id": "AUD-08",
         "source": "arXiv:2212.03876v2, Eqs. (4.24)-(4.29) (Examples 1-3 at T=rho)",
         "claim_audited": "Bottom-up Shenker-like f(ell) examples stabilize dilaton at weak coupling with controlled expansion (|f| < 1, g_4 << 1).",
-        "computed_metric": f"max |f(ell)|={max_f.str(8, radius=False)}, max g_4={max_g4.str(6, radius=False)}, no_ghost={all_no_ghost}",
-        "published_value": "g_4 in [0.70, 0.99], <f> in [0.39, 2.1]",
+        "computed_metric": f"max |f(ell_E8)|={max_f_e8.str(8, radius=False)}, max |f(ell_trunc_g4)|={max_f_trunc.str(8, radius=False)}, max g_4={max_g4.str(6, radius=False)}, no_ghost={all_no_ghost}",
+        "published_value": "g_4 in [0.70, 0.99], <f> = 1.92 (Ex 1), 0.39 (Ex 2), 2.1 (Ex 3)",
         "threshold": "max |f| < 1.0 and max g_4 < 0.5",
-        "flagged": bool(not (max_f < arb(1) and max_g4 < arb("0.5") and all_no_ghost)),
-        "note": "All 3 examples satisfy no-ghost 1+ell g'(ell) > 0, but Examples 1 & 3 have <f> = 1.88-2.1 > 1, g_4 = 0.70-0.99, and Example 2 uses 1.6% coefficient cancellation (-7372 vs +7254).",
+        "flagged": bool(not (max_f_e8 < arb(1) and max_g4 < arb("0.5") and all_no_ghost)),
+        "note": "All 3 examples satisfy no-ghost 1+ell g'(ell) > 0, but Examples 1 & 3 print <f> = 1.92 and 2.1 > 1 (1.921 and 2.109 at exact pure-E8 b_{E8}=30/(8 pi^2) Eq. (4.19) minima; 1.656 and 1.746 when inverting Eq. (4.18) from the 2-digit floor-truncated g_4 = 0.99, 0.70) with g_4 = 0.99, 0.70; Example 2 prints 0.39 (0.400 at b_{E8} min; 0.346 from truncated g_4) and uses 1.6% coefficient cancellation (-7372 vs +7254).",
     })
 
     # AUD-09: 1608.04582v2 Tables 2 & 3 exact fundamental-domain integrals I_{n,m}^{1,2}

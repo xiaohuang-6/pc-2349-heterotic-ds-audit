@@ -1,12 +1,17 @@
 {
-  "schema": "pc2349-t5/1",
+  "schema": "pc2349-t5/2",
   "dps": 80,
   "sympy_checks": {
     "R_star_formula": "D_R * (2 * alpha_1 - alpha_2) / (4 * pi * M_1 * alpha_2)",
     "d2_ln_abs_Veff_negative_always": true,
     "hence_2loop_AdS_is_true_local_min_in_phi_R": true,
     "exact_bessel_no_root_identity": "1 + (x / (2*nu)) * K_{nu-1}(x) / K_nu(x) > 1 > alpha_1 / alpha_2",
-    "three_loop_dS_radius_bound": "2 * pi * M_1 * R_* = 2 - 4 * V_+ / (L_1 * g_s^4) in (4/3, 2)"
+    "exact_bessel_x2K2_derivative_formula": "d/dx [x^2 K_2(x)] = -x^2 K_1(x)",
+    "exact_bessel_x2K2_strictly_decreasing": true,
+    "exact_bessel_xnuKnu_derivative_formula": "d/dx [x^nu K_nu(x)] = -x^nu K_{nu-1}(x)",
+    "exact_bessel_three_loop_dVdR_identity": "d_R V = -(D_R/R) V - (2*pi*M_1 / R^{D_R}) * (2*A/(2*pi)^{D_R/2}) * exp(alpha_1*phi) * x^{D_R/2} K_{D_R/2 - 1}(x)",
+    "exact_bessel_three_loop_dS_no_stationary_point": true,
+    "three_loop_asymptotic_ansatz_withdrawn": true
   },
   "two_loop_frame_comparison": {
     "mixed_10D_frame_DR4_2412": {
@@ -81,21 +86,189 @@
     "consistent_4D_DR4_2piM1R": "0.16666666666666666667",
     "consistent_10D_DR10_2piM1R": "0.055555555555555555556"
   },
-  "three_loop_bz_dS_analysis": {
-    "xi_3": "0.94",
-    "eps_Vplus_over_L1_y2": "0.06530358888613201744882704",
-    "x3_star_2piM1R": "1.738785644455471930204692",
-    "R3_star_times_M1": "0.2767363302923151917171782",
-    "x3_at_fold_exact": "4/3",
-    "x3_at_Mink_exact": "2",
-    "gs3_star": "0.03225320655660037227113927",
-    "V3_star": "0.0000001621628151963841027047635",
-    "dV3_dphi_residual": "4.14349113648e-49",
-    "dV3_dR_residual": "6.53576523155e-48",
-    "H3_phiphi": "0.000012081900426163345033",
-    "H3_RR": "-0.000088047555698252065782",
-    "det_H3": "-1.1516861089441900925e-9",
-    "is_local_minimum_2D": false
+  "exact_bessel_three_loop_dS_nogo": {
+    "withdrawal_note": "Revision 1 withdraws the prior asymptotic-ansatz 3-loop result (which used L_1 = A R^{-2} e^{-2 pi M_1 R} at x = 2 pi M_1 R < 2, where R^4 L_1^{asymp} ~ x^2 e^{-x} spuriously increases on (0, 2) and peaks at x = 2). With the exact Schwinger/Bessel kernel R^4 L_1^{Bessel} = (A/(2 pi^2)) x^2 K_2(x), d/dx [x^2 K_2(x)] = -x^2 K_1(x) < 0 strictly for all x > 0. For A > 0 (necessary by Theorem 1 for any 3-term dS local minimum in phi), d_R V < 0 strictly everywhere with V >= 0 and R > 0, so no three-loop (or higher-loop R^{-D_R} Casimir) de Sitter or Minkowski stationary point exists.",
+    "lim_x_to_0_x2K2": "2",
+    "x2K2_at_1e_minus_6": "1.9999999999995",
+    "max_dk2_rel_fd_err": "3.34519094468e-44",
+    "withdrawn_asymptotic_kernel_peak_x": "2",
+    "monotonicity_grid": [
+      {
+        "x": "0.001",
+        "x2_K2": "1.999999500000971710937",
+        "d_dx_x2_K2": "-0.000999996238156085574278",
+        "x2_exp_minus_x_withdrawn": "9.99000499833374992e-7",
+        "d_dx_x2_exp_minus_x_withdrawn": "0.00199700199916691661"
+      },
+      {
+        "x": "0.01",
+        "x2_K2": "1.999950006838941062357",
+        "d_dx_x2_K2": "-0.009997389411829624764304",
+        "x2_exp_minus_x_withdrawn": "0.0000990049833749168054",
+        "d_dx_x2_exp_minus_x_withdrawn": "0.0197019916916084443"
+      },
+      {
+        "x": "0.05",
+        "x2_K2": "1.998753017661930625804",
+        "d_dx_x2_K2": "-0.04977418581470626627672",
+        "x2_exp_minus_x_withdrawn": "0.00237807356125178502",
+        "d_dx_x2_exp_minus_x_withdrawn": "0.0927448688888196159"
+      },
+      {
+        "x": "0.1",
+        "x2_K2": "1.995039646421141393095",
+        "d_dx_x2_K2": "-0.09853844780870606134849",
+        "x2_exp_minus_x_withdrawn": "0.00904837418035959573",
+        "d_dx_x2_exp_minus_x_withdrawn": "0.171919109426832319"
+      },
+      {
+        "x": "0.222222222222",
+        "x2_K2": "1.97603491150903135489",
+        "d_dx_x2_K2": "-0.2104923631894283950279",
+        "x2_exp_minus_x_withdrawn": "0.0395425877983608909",
+        "d_dx_x2_exp_minus_x_withdrawn": "0.316340702386887127"
+      },
+      {
+        "x": "0.5",
+        "x2_K2": "1.887545887810217359142",
+        "d_dx_x2_K2": "-0.4141102800008252234241",
+        "x2_exp_minus_x_withdrawn": "0.151632664928158356",
+        "d_dx_x2_exp_minus_x_withdrawn": "0.454897994784475068"
+      },
+      {
+        "x": "1.0",
+        "x2_K2": "1.624838898635177482811",
+        "d_dx_x2_K2": "-0.6019072301972345747375",
+        "x2_exp_minus_x_withdrawn": "0.367879441171442322",
+        "d_dx_x2_exp_minus_x_withdrawn": "0.367879441171442322"
+      },
+      {
+        "x": "1.33333333333",
+        "x2_K2": "1.417870129903650070126",
+        "d_dx_x2_K2": "-0.6298251667871815357692",
+        "x2_exp_minus_x_withdrawn": "0.468617134427958702",
+        "d_dx_x2_exp_minus_x_withdrawn": "0.234308567213979351"
+      },
+      {
+        "x": "1.5",
+        "x2_K2": "1.31322591732746435588",
+        "d_dx_x2_K2": "-0.6241225510278985861921",
+        "x2_exp_minus_x_withdrawn": "0.502042860333967115",
+        "d_dx_x2_exp_minus_x_withdrawn": "0.167347620111322372"
+      },
+      {
+        "x": "1.75",
+        "x2_K2": "1.160021762594349027517",
+        "d_dx_x2_K2": "-0.5986497012653286032848",
+        "x2_exp_minus_x_withdrawn": "0.5321827018169882",
+        "d_dx_x2_exp_minus_x_withdrawn": "0.0760261002595697429"
+      },
+      {
+        "x": "2.0",
+        "x2_K2": "1.015039018264223451749",
+        "d_dx_x2_K2": "-0.5594635272660897091384",
+        "x2_exp_minus_x_withdrawn": "0.541341132946450768",
+        "d_dx_x2_exp_minus_x_withdrawn": "0.0"
+      },
+      {
+        "x": "2.5",
+        "x2_K2": "0.7591262892410239809273",
+        "d_dx_x2_K2": "-0.4618176021734191478062",
+        "x2_exp_minus_x_withdrawn": "0.51303124139936747",
+        "d_dx_x2_exp_minus_x_withdrawn": "-0.102606248279873494"
+      },
+      {
+        "x": "3.0",
+        "x2_K2": "0.5535941262456783389114",
+        "d_dx_x2_K2": "-0.3614078801537476593904",
+        "x2_exp_minus_x_withdrawn": "0.448083615310775487",
+        "d_dx_x2_exp_minus_x_withdrawn": "-0.149361205103591829"
+      },
+      {
+        "x": "5.0",
+        "x2_K2": "0.132723592805586498952",
+        "d_dx_x2_K2": "-0.1011153361363041052091",
+        "x2_exp_minus_x_withdrawn": "0.168448674977136677",
+        "d_dx_x2_exp_minus_x_withdrawn": "-0.101069204986282006"
+      },
+      {
+        "x": "10.0",
+        "x2_K2": "0.002150981700693276873066",
+        "d_dx_x2_K2": "-0.001864877345382558459682",
+        "x2_exp_minus_x_withdrawn": "0.00453999297624848515",
+        "d_dx_x2_exp_minus_x_withdrawn": "-0.00363199438099878812"
+      },
+      {
+        "x": "20.0",
+        "x2_K2": "2.531817444916891244193e-7",
+        "d_dx_x2_K2": "-2.35322318782281527106e-7",
+        "x2_exp_minus_x_withdrawn": "8.24461448975423131e-7",
+        "d_dx_x2_exp_minus_x_withdrawn": "-7.42015304077880818e-7"
+      }
+    ],
+    "dVdR_at_phi_min_xi_0p94_samples": [
+      {
+        "x_2piM1R": "0.5",
+        "gs_phi_min": "0.052658442069977239712",
+        "V_at_phi_min": "0.0011973367357680196926",
+        "dV_dphi_residual": "3.059366074e-45",
+        "H_phiphi": "0.089207277270179199024",
+        "dV_dR_exact": "-0.085458920425584844968",
+        "dV_dR_rel_fd_err": "9.511693591e-42",
+        "dV_dR_strictly_negative": true
+      },
+      {
+        "x_2piM1R": "1.0",
+        "gs_phi_min": "0.050721980572564923966",
+        "V_at_phi_min": "0.000055452598613453828482",
+        "dV_dphi_residual": "1.416892958e-46",
+        "H_phiphi": "0.0041314821403932542317",
+        "dV_dR_exact": "-0.0033701173571248222216",
+        "dV_dR_rel_fd_err": "2.950007191e-42",
+        "dV_dR_strictly_negative": true
+      },
+      {
+        "x_2piM1R": "1.5",
+        "gs_phi_min": "0.04809262559062882847",
+        "V_at_phi_min": "7.1550906768170676187e-6",
+        "dV_dphi_residual": "1.828227684e-47",
+        "H_phiphi": "0.00053308826066434186145",
+        "dV_dR_exact": "-0.00044706593240928523182",
+        "dV_dR_rel_fd_err": "1.53337095e-42",
+        "dV_dR_strictly_negative": true
+      },
+      {
+        "x_2piM1R": "1.75",
+        "gs_phi_min": "0.046624067700701982216",
+        "V_at_phi_min": "3.013570575692326905e-6",
+        "dV_dphi_residual": "7.700102489e-48",
+        "H_phiphi": "0.00022452533016670459232",
+        "dV_dR_exact": "-0.00019291377773571862818",
+        "dV_dR_rel_fd_err": "1.204178636e-42",
+        "dV_dR_strictly_negative": true
+      },
+      {
+        "x_2piM1R": "2.0",
+        "gs_phi_min": "0.045093537969382799356",
+        "V_at_phi_min": "1.35252960176336256e-6",
+        "dV_dphi_residual": "3.455905973e-48",
+        "H_phiphi": "0.00010076988335552578028",
+        "dV_dR_exact": "-0.000088722723211213467924",
+        "dV_dR_rel_fd_err": "9.809588533e-43",
+        "dV_dR_strictly_negative": true
+      },
+      {
+        "x_2piM1R": "3.0",
+        "gs_phi_min": "0.038751765630086499369",
+        "V_at_phi_min": "7.9469268587544546886e-8",
+        "dV_dphi_residual": "2.030553118e-49",
+        "H_phiphi": "5.9208381949461428221e-6",
+        "dV_dR_exact": "-5.6574567690554624289e-6",
+        "dV_dR_rel_fd_err": "5.441572988e-43",
+        "dV_dR_strictly_negative": true
+      }
+    ],
+    "all_sampled_dVdR_strictly_negative": true
   },
   "crosscheck_scalars": {
     "mixed_R_star": "0.03536776513153229683752973",
@@ -103,8 +276,13 @@
     "mixed_Lambda_coeff": "-0.02431551198664036435845197",
     "mixed_det_H": "2.6587293390824879836",
     "frame4d_R_star": "0.1061032953945968905125892",
-    "x3_star_xi0p94": "1.738785644455471930204692",
-    "V3_star_xi0p94": "0.0000001621628151963841027047635"
+    "x2K2_at_0p5": "1.887545887810217359141926",
+    "x2K2_at_1p5": "1.313225917327464355879726",
+    "x2K2_at_2p0": "1.015039018264223451749274",
+    "d_x2K2_at_1p5": "-0.6241225510278985861920592",
+    "d_x2K2_at_2p0": "-0.5594635272660897091383952",
+    "bessel_3L_V_at_1p5_xi0p94": "7.1550906768170676187e-6",
+    "bessel_3L_dVdR_at_1p5_xi0p94": "-0.00044706593240928523182"
   },
   "assertions_passed": true
 }

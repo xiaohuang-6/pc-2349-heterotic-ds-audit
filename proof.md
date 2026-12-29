@@ -78,7 +78,12 @@ forcing at least one strictly negative eigenvalue in the Kähler Hessian block (
    - $T = \rho, (n,m) = (0,0)$: $V \propto (A - 3)$ and $\partial_t^2 V = \partial_a^2 V \propto (A - 2)$, giving a Kähler dS minimum for all $A > 3$.
    - $T = i, m=1$ and $T = \rho, n=1$: $V > 0$ independently of $A$, but $\partial_S V \propto F_S$ forces $A = 0$ and destroys positivity/stability.
 
-3. **Linear-multiplet Shenker-like audit.** SymPy confirms $L f'(L) = -L g'(L) + f(L)$ identically for `Eq. (4.22)`. In `2212.03876v2` Examples 1–3, the no-ghost condition $1 + \ell g'(\ell) > 0$ holds at the reported points, yet Examples 1 and 3 sit at $\langle f(\ell)\rangle \approx 1.88\text{–}2.1 > 1$ and $g_4 \in [0.70, 0.99]$, while Example 2 relies on a $1.6\%$ cancellation between $A_0 = -7372$ and $A_1 = +7254$ (with first-principles heterotic $\mathcal{O}(e^{-1/g_s})$ coefficients still unknown). See `scripts/prove_theorem_3.py` and `data/results_t3.json`.
+3. **Linear-multiplet Shenker-like audit.** SymPy confirms $L f'(L) = -L g'(L) + f(L)$ identically for `Eq. (4.22)`. In `arXiv:2212.03876v2` Examples 1–3 (`Eqs. (4.24)–(4.29)` at $T=\rho$), the printed values are:
+   - *Example 1* ($q=0, B=\pi, A_0=26$, `Eq. (4.26)`): $g_4 \simeq 0.99$, $\langle f(\ell)\rangle \simeq 1.92$, $\langle e^{-B/\sqrt{\ell}}\rangle \simeq 7.4\times 10^{-2}$.
+   - *Example 2* ($q=-1/2, B=2\pi, A_0=-7372, A_1=7254$, `Eq. (4.28)`): $g_4 \simeq 0.84$, $\langle f(\ell)\rangle \simeq 0.39$, $\langle e^{-B/\sqrt{\ell}}\rangle \simeq 1.3\times 10^{-4}$.
+   - *Example 3* ($q=1/2, B=0.6\pi, A_0=10, A_1=9$, `Eq. (4.29)`): $g_4 \simeq 0.70$, $\langle f(\ell)\rangle \simeq 2.1$, $\langle e^{-B/\sqrt{\ell}}\rangle \simeq 0.11$.
+
+   *(Revision 1 correction: an earlier draft misstated the Example 1 value instead of the printed `1.92` and `2.1`.)* In `data/results_t3.json`, inverting `Eq. (4.18)` $\ell/(1+f(\ell)) = g_4^2/2$ using the **printed 2-digit values of $g_4$** gives $\ell_{\mathrm{inf}} = (1.3016, 0.4749, 0.6728)$ and $f(\ell_{\mathrm{inf}}) = (\mathbf{1.656}, \mathbf{0.346}, \mathbf{1.746})$, which **differ** by $11\%\text{–}17\%$ from the printed values `1.92`, `0.39`, and `2.1` in `Eqs. (4.26)`, `(4.28)`, and `(4.29)`. **Cause diagnosed:** `2212.03876v2` Sec. 4 does not print the numeric value of $b_a$, but directly minimizing `Eq. (4.19)` at pure $E_8$ ($b_{E_8} = 30/(8\pi^2) \approx 0.379954$) yields $\ell_* = (1.4540, 0.5001, 0.7757)$, $g_4 = (0.9978, 0.8454, 0.7064)$, $f(\ell_*) = (1.9208, 0.3995, 2.1086)$, and $e^{-B/\sqrt{\ell_*}} = (7.388\times 10^{-2}, 1.385\times 10^{-4}, 0.1176)$ — matching Figure 8 and reproducing all nine printed entries under 2-digit floor-truncation (with $7.388\times 10^{-2} \to 7.4\times 10^{-2}$ rounded). Because $e^{-B/\sqrt{\ell}}$ is exponentially sensitive to $\ell$, dropping the third digit of $g_4$ ($0.9978 \to 0.99$, $0.8454 \to 0.84$, $0.7064 \to 0.70$) shifts $f(\ell)$ down to `1.656`, `0.346`, and `1.746`. In all three cases the no-ghost condition $1 + \ell g'(\ell) > 0$ holds ($0.4186, 0.3347, 0.3860$ at the $b_{E_8}$ minima; $0.3759, 0.3458, 0.3690$ at $\ell_{\mathrm{inf}}$), yet Examples 1 and 3 sit at $\langle f(\ell)\rangle > 1$ with $g_4 = 0.99, 0.70$, while Example 2 relies on a $1.6\%$ cancellation between $A_0 = -7372$ and $A_1 = +7254$ (with first-principles heterotic $\mathcal{O}(e^{-1/g_s})$ coefficients still unknown). See `scripts/prove_theorem_3.py` and `data/results_t3.json`.
 
 ---
 
@@ -98,7 +103,7 @@ SymPy proves exact closed forms $I_{0,0}^1 = -1/2$, $I_{0,0}^2 = \frac{1}{2}(1 -
 
 ---
 
-## Theorem 5 — Banks–Zaks Two-Loop Stabilization (`arXiv:2412.01914v1`) & Three-Loop Extension
+## Theorem 5 — Banks–Zaks Two-Loop Stabilization (`arXiv:2412.01914v1`) & Exact Bessel Three-Loop No-Go
 
 Consider $V(\phi, R) = -A(M_1/R)^{D_R/2} e^{-2\pi M_1 R} e^{\alpha_1\phi} + (B/R^{D_R}) e^{\alpha_2\phi}$ ($A, B > 0$, $\alpha_2 > \alpha_1 > \alpha_2/2$).
 
@@ -119,4 +124,16 @@ $$\frac{\partial_R \ln|L_1^{\mathrm{Bessel}}(R)|}{\partial_R \ln|L_2(R)|} = 1 + 
 
 Hence the exact Bessel kernel admits **no** two-loop Banks–Zaks stationary point at any $R > 0$.
 
-4. **Three-loop Banks–Zaks dS bound and radial instability.** Adding $L_3 = C R^{-4} e^{8\phi}$ ($C > 0$) with $L_1 = A R^{-2} e^{-2\pi M_1 R} > 0$, $L_2 = -B R^{-4} < 0$ yields $2\pi M_1 R_* = 2 - \frac{4 V_+}{L_1 g_s^4} \in (4/3, 2)$ across the entire dS stability band $\xi \in (8/9, 1)$, keeping $R_*$ sub-stringy ($R_* < 1/(\pi M_1)$). At the explicit benchmark $\xi = 0.94$ ($2\pi M_1 R_* = 1.738786$, $g_s = 0.032253$, $V_* = 1.6216 \times 10^{-7}$), the stationary point is a minimum in $\phi$ ($H_{\phi\phi} = +1.2082 \times 10^{-5} > 0$) but a **saddle** in $(\phi, R)$ ($H_{RR} = -8.8048 \times 10^{-5} < 0$, $\det H = -1.1517 \times 10^{-9} < 0$). See `scripts/prove_theorem_5.py` and `data/results_t5.json`.
+4. **Exact Bessel three-loop (and all-loop massless-Casimir) dS no-go (Revision 1 withdrawal of asymptotic ansatz).** *Withdrawal:* an earlier draft applied the large-$R$ asymptotic $L_1 = A R^{-2} e^{-2\pi M_1 R}$ at $x = 2\pi M_1 R < 2$ and reported a three-loop stationary point in $x_* \in (4/3, 2)$ (saddle at $\xi = 0.94$). That result is **withdrawn** because $R^4 L_1^{\mathrm{asymp}} \propto x^2 e^{-x}$ has $\frac{d}{dx}(x^2 e^{-x}) = x(2-x)e^{-x} > 0$ on $(0, 2)$, spuriously increasing and peaking at $x = 2$, whereas the exact Schwinger/Bessel kernel behaves oppositely. With the exact kernel ($D_R = 2\nu$, $x = 2\pi M_1 R > 0$, $\tilde{A} = \frac{2A}{(2\pi)^\nu}$),
+
+   $$L_1^{\mathrm{Bessel}}(R) = 2A\left(\frac{M_1}{R}\right)^\nu K_\nu(2\pi M_1 R) = \frac{\tilde{A}}{R^{D_R}}\, x^\nu K_\nu(x) \xrightarrow{D_R=4} \frac{A}{2\pi^2 R^4}\, x^2 K_2(x),$$
+
+   and purely massless higher-loop Casimir terms $L_{k \ge 2}(R) = c_k / R^{D_R}$ (in $D_R = 4$, $V(\phi, R) = R^{-4}[\tilde{A}\, x^2 K_2(x) e^{4\phi} - B e^{6\phi} + C e^{8\phi}]$), SymPy proves the exact identities
+
+   $$\frac{d}{dx}\bigl[x^2 K_2(x)\bigr] = -x^2 K_1(x) < 0, \qquad \frac{d}{dx}\bigl[x^\nu K_\nu(x)\bigr] = -x^\nu K_{\nu-1}(x) < 0 \qquad (\forall\, x > 0,\, \nu > 0),$$
+
+   so $x^2 K_2(x)$ strictly decreases monotonically from $2^-$ (as $x \to 0^+$) to $0$ (as $x \to \infty$). Differentiating $V(\phi, R)$ directly gives
+
+   $$\partial_R V(\phi, R) = -\frac{D_R}{R} V(\phi, R) - \frac{2\pi M_1}{R^{D_R}} \tilde{A}\, e^{\alpha_1\phi}\, x^\nu K_{\nu-1}(x).$$
+
+   By Theorem 1, any three-term dS local minimum in $\phi$ requires $c_1 > 0$ (hence $A > 0$, $\tilde{A} > 0$). Therefore, at every point with $V(\phi, R) \ge 0$ and $R > 0$, both terms are non-positive and the second is strictly negative, forcing $\partial_R V(\phi, R) < 0$ strictly. Consequently, **no three-loop (or higher-loop with purely $R^{-D_R}$ massless Casimir terms) de Sitter or Minkowski stationary point exists at any $R > 0$**. Verified symbolically and across an 80-dps monotonicity grid ($x \in [10^{-3}, 20]$, $\nu = 2, 5$) and sampled $\xi = 0.94$ dS $\phi$-minima in `scripts/prove_theorem_5.py` and `data/results_t5.json`.

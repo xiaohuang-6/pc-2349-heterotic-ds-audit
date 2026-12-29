@@ -36,7 +36,7 @@ echo "=== [3/7] Theorem 3: Heterotic modular-invariant no-go & Kähler loophole 
 echo "=== [4/7] Theorem 4: One-loop modular integrals, 1608.04582 & 2407.19980 ==="
 "$PYTHON" -B scripts/prove_theorem_4.py --out data/results_t4.json
 
-echo "=== [5/7] Theorem 5: Banks-Zaks two-loop stabilization & 3-loop uplift ==="
+echo "=== [5/7] Theorem 5: Banks-Zaks two-loop stabilization & exact Bessel 3-loop dS no-go ==="
 "$PYTHON" -B scripts/prove_theorem_5.py --out data/results_t5.json
 
 echo "=== [6/7] Dynamic primary-source audit & ISO C++17 cross-check ==="
@@ -45,7 +45,7 @@ g++ -std=c++17 -O2 -Wall -Wextra -Werror scripts/crosscheck.cpp -o /tmp/pc2349_c
 /tmp/pc2349_crosscheck_$$ data/crosscheck_results.json
 rm -f /tmp/pc2349_crosscheck_$$
 
-echo "=== [7/7] Full integrity, manifest & 28-test adversarial tamper suite ==="
+echo "=== [7/7] Full integrity, manifest & 36-test adversarial tamper suite ==="
 "$PYTHON" -B scripts/check_all.py
 
 PYC_COUNT="$(find "$ROOT" -maxdepth 4 \( -name '*.pyc' -o -name '*.pyo' -o -name '__pycache__' \) | wc -l)"

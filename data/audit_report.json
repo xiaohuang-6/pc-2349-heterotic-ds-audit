@@ -96,11 +96,11 @@
       "id": "AUD-08",
       "source": "arXiv:2212.03876v2, Eqs. (4.24)-(4.29) (Examples 1-3 at T=rho)",
       "claim_audited": "Bottom-up Shenker-like f(ell) examples stabilize dilaton at weak coupling with controlled expansion (|f| < 1, g_4 << 1).",
-      "computed_metric": "max |f(ell)|=1.7461992, max g_4=0.990000, no_ghost=True",
-      "published_value": "g_4 in [0.70, 0.99], <f> in [0.39, 2.1]",
+      "computed_metric": "max |f(ell_E8)|=2.1086265, max |f(ell_trunc_g4)|=1.7461992, max g_4=0.990000, no_ghost=True",
+      "published_value": "g_4 in [0.70, 0.99], <f> = 1.92 (Ex 1), 0.39 (Ex 2), 2.1 (Ex 3)",
       "threshold": "max |f| < 1.0 and max g_4 < 0.5",
       "flagged": true,
-      "note": "All 3 examples satisfy no-ghost 1+ell g'(ell) > 0, but Examples 1 & 3 have <f> = 1.88-2.1 > 1, g_4 = 0.70-0.99, and Example 2 uses 1.6% coefficient cancellation (-7372 vs +7254)."
+      "note": "All 3 examples satisfy no-ghost 1+ell g'(ell) > 0, but Examples 1 & 3 print <f> = 1.92 and 2.1 > 1 (1.921 and 2.109 at exact pure-E8 b_{E8}=30/(8 pi^2) Eq. (4.19) minima; 1.656 and 1.746 when inverting Eq. (4.18) from the 2-digit floor-truncated g_4 = 0.99, 0.70) with g_4 = 0.99, 0.70; Example 2 prints 0.39 (0.400 at b_{E8} min; 0.346 from truncated g_4) and uses 1.6% coefficient cancellation (-7372 vs +7254)."
     },
     {
       "id": "AUD-09",

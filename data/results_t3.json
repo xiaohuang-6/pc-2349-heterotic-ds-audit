@@ -56,6 +56,7 @@
     }
   },
   "shenker_linear_multiplet_audit": {
+    "b_E8_assumed": "0.379954438658766642914548",
     "examples": [
       {
         "name": "Example_1_trivial_poly",
@@ -63,15 +64,27 @@
         "g4_reported": "0.99",
         "f_reported": "1.92",
         "exp_reported": "0.074",
-        "ell_inferred": "1.301559735025712786089216",
-        "f_at_ell": "1.65597333950762735657426",
-        "exp_at_ell": "0.06369128228875489832977923",
+        "ell_from_truncated_g4": "1.301559735025712786089216",
+        "f_at_ell_from_truncated_g4": "1.65597333950762735657426",
+        "exp_at_ell_from_truncated_g4": "0.06369128228875489832977923",
+        "rel_diff_f_trunc_g4_vs_reported": "-0.137513885673",
         "one_plus_ell_gprime": "0.3759401696097557790324134",
         "no_ghost_1_plus_lgp_pos": true,
+        "ell_E8_min": "1.454026209776349563345549",
+        "g4_E8_min": "0.9978092765926983524116638",
+        "g4_E8_min_truncated_2dp": "0.99",
+        "f_at_ell_E8_min": "1.92083588877628371445646",
+        "exp_at_ell_E8_min": "0.07387830341447245055601769",
+        "rel_diff_f_E8_vs_reported": "0.000435358737648",
+        "one_plus_ell_gprime_E8_min": "0.4186243587132345877119413",
+        "V_rho_E8_min": "0.0028250298574799329744",
+        "d2V_rho_E8_min": "0.05562345547754814529",
+        "dlnV_E8_min_residual": "4.53314511559e-80",
         "A_eff_if_E8_ba": "3.433513253349654435358431",
         "b_a_for_Minkowski_A_eq_3": "0.42101700538637957032",
         "alpha_4d": "0.077993879862183309294",
-        "f_exceeds_unity": true
+        "f_exceeds_unity": true,
+        "f_exceeds_unity_from_truncated_g4": true
       },
       {
         "name": "Example_2_q_minus_half",
@@ -79,15 +92,27 @@
         "g4_reported": "0.84",
         "f_reported": "0.39",
         "exp_reported": "0.00013",
-        "ell_inferred": "0.4749119569781569447131008",
-        "f_at_ell": "0.34612232703559224691922",
-        "exp_at_ell": "0.0001097343134026842886245438",
+        "ell_from_truncated_g4": "0.4749119569781569447131008",
+        "f_at_ell_from_truncated_g4": "0.34612232703559224691922",
+        "exp_at_ell_from_truncated_g4": "0.0001097343134026842886245438",
+        "rel_diff_f_trunc_g4_vs_reported": "-0.112506853755",
         "one_plus_ell_gprime": "0.3457879332915331881554114",
         "no_ghost_1_plus_lgp_pos": true,
+        "ell_E8_min": "0.5000895874140833626914278",
+        "g4_E8_min": "0.8453659474177295749798164",
+        "g4_E8_min_truncated_2dp": "0.84",
+        "f_at_ell_E8_min": "0.399549643691722320433075",
+        "exp_at_ell_E8_min": "0.0001384543443327477909679888",
+        "rel_diff_f_E8_vs_reported": "0.0244862658762",
+        "one_plus_ell_gprime_E8_min": "0.3346738937789744749440287",
+        "V_rho_E8_min": "0.0066679070220577883535",
+        "d2V_rho_E8_min": "0.98758725503175635381",
+        "dlnV_E8_min_residual": "2.36145233928e-79",
         "A_eff_if_E8_ba": "14.79830676713304348364859",
         "b_a_for_Minkowski_A_eq_3": "1.082332457052658355",
         "alpha_4d": "0.056149863922820674459",
-        "f_exceeds_unity": false
+        "f_exceeds_unity": false,
+        "f_exceeds_unity_from_truncated_g4": false
       },
       {
         "name": "Example_3_q_plus_half",
@@ -95,19 +120,32 @@
         "g4_reported": "0.7",
         "f_reported": "2.1",
         "exp_reported": "0.11",
-        "ell_inferred": "0.67281881493162243443201",
-        "f_at_ell": "1.746199244618867079314326",
-        "exp_at_ell": "0.1004584803992544118653126",
+        "ell_from_truncated_g4": "0.67281881493162243443201",
+        "f_at_ell_from_truncated_g4": "1.746199244618867079314326",
+        "exp_at_ell_from_truncated_g4": "0.1004584803992544118653126",
+        "rel_diff_f_trunc_g4_vs_reported": "-0.168476550181",
         "one_plus_ell_gprime": "0.368999691399901920445351",
         "no_ghost_1_plus_lgp_pos": true,
+        "ell_E8_min": "0.7756687639190292478925202",
+        "g4_E8_min": "0.7064295766419341613518524",
+        "g4_E8_min_truncated_2dp": "0.7",
+        "f_at_ell_E8_min": "2.108626541367645735317491",
+        "exp_at_ell_E8_min": "0.1176263222341540919608687",
+        "rel_diff_f_E8_vs_reported": "0.00410787684174",
+        "one_plus_ell_gprime_E8_min": "0.3859588748378414171248816",
+        "V_rho_E8_min": "0.00011235620490367643807",
+        "d2V_rho_E8_min": "0.00076050155253654917748",
+        "dlnV_E8_min_residual": "1.37048573262e-80",
         "A_eff_if_E8_ba": "8.902199647087107965810929",
         "b_a_for_Minkowski_A_eq_3": "0.80281931798907378676",
         "alpha_4d": "0.038992961057514357263",
-        "f_exceeds_unity": true
+        "f_exceeds_unity": true,
+        "f_exceeds_unity_from_truncated_g4": true
       }
     ],
     "example_2_coeff_cancellation_ratio": "0.016006511123168746609",
-    "control_caveat": "Examples 1 and 3 have f(ell) > 1 and g_4 = 0.70-0.99; Example 2 relies on 1.6% cancellation between A0=-7372 and A1=7254; O(e^{-1/g_s}) heterotic coefficients remain uncomputed from first principles."
+    "discrepancy_diagnosis": "Inverting Eq. (4.18) ell/(1+f(ell)) = g_4^2/2 at the 2-digit floor-truncated printed g_4 (0.99, 0.84, 0.70 in arXiv:2212.03876v2 Eqs. (4.26),(4.28),(4.29)) gives f = (1.656, 0.346, 1.746), which differ by 11%-17% from the printed values (1.92, 0.39, 2.1) because e^{-B/sqrt(ell)} amplifies the 0.005-0.008 truncation of g_4. Direct minimization of Eq. (4.19) with pure E_8 b_{E8}=30/(8 pi^2) (numeric b_a not printed in Sec. 4) yields g_4 = (0.9978, 0.8454, 0.7064) (floor-truncating to 0.99, 0.84, 0.70), f = (1.9208, 0.3995, 2.1086), and exp = (7.388e-2, 1.385e-4, 0.1176), matching Figure 8 and Eqs. (4.26),(4.28),(4.29).",
+    "control_caveat": "Examples 1 and 3 have <f(ell)> = 1.92, 2.1 > 1 printed (1.921, 2.109 at b_{E8} min; 1.656, 1.746 from truncated-g_4 inversion) with g_4 = 0.99, 0.70; Example 2 has <f(ell)> = 0.39 printed (0.400 at b_{E8} min; 0.346 from truncated-g_4 inversion) and relies on 1.6% cancellation between A0=-7372 and A1=7254; O(e^{-1/g_s}) heterotic coefficients remain uncomputed from first principles."
   },
   "crosscheck_scalars": {
     "B0_T_i": "1.59642264983086970721872046057",
@@ -118,7 +156,17 @@
     "V_T_i_m1_n0": "405427.894889187063974524791563",
     "A_bound_T_i_m1": "29.934415246899277965676541777",
     "eta_i_abs": "0.768225422326056659002594179576",
-    "eta_rho_abs": "0.800579402820038020982754817769"
+    "eta_rho_abs": "0.800579402820038020982754817769",
+    "Ex1_f_trunc_g4": "1.65597333950762735657426",
+    "Ex1_ell_E8_min": "1.454026209776349563345549",
+    "Ex1_g4_E8_min": "0.9978092765926983524116638",
+    "Ex1_f_E8_min": "1.92083588877628371445646",
+    "Ex2_ell_E8_min": "0.5000895874140833626914278",
+    "Ex2_f_E8_min": "0.399549643691722320433075",
+    "Ex3_f_trunc_g4": "1.746199244618867079314326",
+    "Ex3_ell_E8_min": "0.7756687639190292478925202",
+    "Ex3_g4_E8_min": "0.7064295766419341613518524",
+    "Ex3_f_E8_min": "2.108626541367645735317491"
   },
   "assertions_passed": true
 }

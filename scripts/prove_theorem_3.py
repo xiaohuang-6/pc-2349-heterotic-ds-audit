@@ -20,7 +20,10 @@ Audits and proves (SymPy exact algebra + 80-dps mpmath/python-flint Arb):
      where d_S V != 0 unless k(S,Sbar) is modified by non-perturbative delta k_np).
   5. Audit of linear-multiplet Shenker-like examples (2212.03876 Eqs. 4.17-4.29):
      Checks exact differential relation L f' = f - L g', no-ghost condition 1 + ell*g'(ell) > 0,
-     and control diagnostics (g_4, <f(ell)>, <exp(-B/sqrt(ell))>) for Examples 1-3.
+     and compares (a) printed values in Eqs. (4.26),(4.28),(4.29), (b) inversion of Eq. (4.18)
+     at the 2-digit truncated printed g_4, and (c) exact minimization of Eq. (4.19) at pure E8
+     b_{E8} = 30/(8 pi^2) (which reproduces all 9 printed digits under 2-digit truncation/rounding
+     and matches Figure 8).
 """
 from __future__ import annotations
 
@@ -363,65 +366,129 @@ def main() -> int:
     ode_res = sp.simplify(ell_s * sp.diff(f_term, ell_s) - (-ell_s * dg_term + f_term))
     assert ode_res == 0
 
-    # Check Examples 1, 2, 3 exact control metrics from reported (g4, f_val) and exact b_a = 30/(8 pi^2) (E8) or inferred!
-    # Example 1: q=0, B=pi, A0=26, paper reports g4=0.99, <f>=1.92, <e^{-B/sqrt(ell)}>=7.4e-2
-    # Example 2: q=-0.5, B=2*pi, A0=-7372, A1=7254, paper reports g4=0.84, <f>=0.39, <e^{-B/sqrt(ell)}>=1.3e-4
-    # Example 3: q=0.5, B=0.6*pi, A0=10, A1=9, paper reports g4=0.70, <f>=2.1, <e^{-B/sqrt(ell)}>=0.11
+    # Check Examples 1, 2, 3: compare (a) printed Eqs. (4.26),(4.28),(4.29), (b) inversion of Eq. (4.18)
+    # using the 2-digit truncated printed g_4, and (c) exact minimization of Eq. (4.19) at T=rho with
+    # pure E8 b_{E8} = 30/(8 pi^2) (note 2212.03876v2 Sec. 4 does not print numeric b_a, but pure E8
+    # reproduces Figure 8 and all 9 printed values under 2-digit truncation/rounding).
+    # Example 1 (Eq. 4.26): q=0, B=pi, A0=26, printed g4=0.99, <f>=1.92, <e^{-B/sqrt(ell)}>=7.4e-2
+    # Example 2 (Eq. 4.28): q=-0.5, B=2*pi, A0=-7372, A1=7254, printed g4=0.84, <f>=0.39, <e^{-B/sqrt(ell)}>=1.3e-4
+    # Example 3 (Eq. 4.29): q=0.5, B=0.6*pi, A0=10, A1=9, printed g4=0.70, <f>=2.1, <e^{-B/sqrt(ell)}>=0.11
     shenker_examples = []
-    # Check pure E8 b_a = C2(E8)/(8 pi^2) = 30/(8 pi^2) = 0.379954... and solve d_ell V = 0 for Example 1!
-    for name, terms, g4_rep, f_rep, exp_rep in [
-        ("Example_1_trivial_poly", [(mp.mpf(26), mp.mpf(0))], mp.mpf("0.99"), mp.mpf("1.92"), mp.mpf("0.074")),
-        ("Example_2_q_minus_half", [(mp.mpf(-7372), mp.mpf(0)), (mp.mpf(7254), mp.mpf("-0.5"))], mp.mpf("0.84"), mp.mpf("0.39"), mp.mpf("1.3e-4")),
-        ("Example_3_q_plus_half", [(mp.mpf(10), mp.mpf(0)), (mp.mpf(9), mp.mpf("0.5"))], mp.mpf("0.70"), mp.mpf("2.1"), mp.mpf("0.11")),
+    b_e8 = mp.mpf(30) / (8 * mp.pi**2)
+    Z_rho_exact = (4**6 * mp.pi**12) / (3**3 * g13**18)
+    for name, terms, g4_rep, f_rep, exp_rep, bracket_e8 in [
+        ("Example_1_trivial_poly", [(mp.mpf(26), mp.mpf(0))], mp.mpf("0.99"), mp.mpf("1.92"), mp.mpf("0.074"), (mp.mpf("1.1"), mp.mpf("1.9"))),
+        ("Example_2_q_minus_half", [(mp.mpf(-7372), mp.mpf(0)), (mp.mpf(7254), mp.mpf("-0.5"))], mp.mpf("0.84"), mp.mpf("0.39"), mp.mpf("1.3e-4"), (mp.mpf("0.45"), mp.mpf("0.58"))),
+        ("Example_3_q_plus_half", [(mp.mpf(10), mp.mpf(0)), (mp.mpf(9), mp.mpf("0.5"))], mp.mpf("0.70"), mp.mpf("2.1"), mp.mpf("0.11"), (mp.mpf("0.60"), mp.mpf("1.0"))),
     ]:
         B_val = mp.pi if "Example_1" in name else (2 * mp.pi if "Example_2" in name else mp.mpf("0.6") * mp.pi)
-        # Solve ell / (1 + f(ell)) = g4_rep^2 / 2
+        # (b) Solve ell / (1 + f(ell)) = g4_rep^2 / 2 (inversion from truncated 2-digit g4)
         target_rhs = g4_rep**2 / 2
         def f_fn(lv):
             e = mp.exp(-B_val / mp.sqrt(lv))
             return sum(c * lv**q * e for c, q in terms)
-        def lgp_fn(lv):
-            # ell * g'(ell) = f(ell) - ell * f'(ell)
+        def fp_fn(lv):
             e = mp.exp(-B_val / mp.sqrt(lv))
-            fp = sum(c * e * (q * lv ** (q - 1) + lv**q * B_val / (2 * lv ** mp.mpf("1.5"))) for c, q in terms)
-            return f_fn(lv) - lv * fp
-        # Solve ell / (1 + f(ell)) - target_rhs = 0 near ell0 = target_rhs * (1 + f_rep)
+            return sum(c * e * (q * lv ** (q - 1) + lv**q * B_val / (2 * lv ** mp.mpf("1.5"))) for c, q in terms)
+        def fpp_fn(lv):
+            e = mp.exp(-B_val / mp.sqrt(lv))
+            x = B_val / mp.sqrt(lv)
+            total = mp.mpf(0)
+            for c, q in terms:
+                # d/dl [ l^q e^{-x} ] = l^{q-1} e^{-x} (q + x/2)
+                # d^2/dl^2 = l^{q-2} e^{-x} [ (q + x/2)^2 - (q + 3x/4) ]
+                total += c * lv ** (q - 2) * e * ((q + x / 2) ** 2 - (q + 3 * x / 4))
+            return total
+        def lgp_fn(lv):
+            return f_fn(lv) - lv * fp_fn(lv)
+        def g_fn(lv):
+            x = B_val / mp.sqrt(lv)
+            return sum(c * B_val ** (2 * q) * (2 * (1 - q) * mp.gammainc(-2 * q, x) - mp.gammainc(1 - 2 * q, x)) for c, q in terms)
+        def V_e8_fn(lv):
+            Aeff = ((1 + b_e8 * lv) ** 2 * (1 + lgp_fn(lv))) / (b_e8**2 * lv**2)
+            return Z_rho_exact * (Aeff - 3) * lv * mp.exp(g_fn(lv) - (f_fn(lv) + 1) / (b_e8 * lv))
+        def dlnV_e8_fn(lv):
+            fv = f_fn(lv)
+            fpv = fp_fn(lv)
+            fppv = fpp_fn(lv)
+            lgp = fv - lv * fpv
+            one_p_lgp = 1 + lgp
+            fac = (1 + b_e8 * lv) / (b_e8 * lv)
+            Aeff = (fac**2) * one_p_lgp
+            dAeff = (-2 * (1 + b_e8 * lv) / (b_e8**2 * lv**3)) * one_p_lgp + (fac**2) * (-lv * fppv)
+            gp = lgp / lv
+            d_exp = gp + (fv + 1 - lv * fpv) / (b_e8 * lv**2)
+            return dAeff / (Aeff - 3) + 1 / lv + d_exp
+
         ell0 = target_rhs * (1 + f_rep)
         ell_sol = mp.findroot(lambda lv: lv / (1 + f_fn(lv)) - target_rhs, ell0)
         f_at = f_fn(ell_sol)
         exp_at = mp.exp(-B_val / mp.sqrt(ell_sol))
         lgp_at = lgp_fn(ell_sol)
-        # Check no-ghost condition: 1 + ell * g'(ell) > 0
         no_ghost = bool(1 + lgp_at > 0)
-        # Compute A_eff = ((1 + b_a * ell)^2 * (1 + ell * g'(ell))) / (b_a^2 * ell^2) for E8 b_a = 30/(8 pi^2)
-        b_e8 = mp.mpf(30) / (8 * mp.pi**2)
         A_e8 = ((1 + b_e8 * ell_sol) ** 2 * (1 + lgp_at)) / (b_e8**2 * ell_sol**2)
-        # Also compute alpha_4d = g_4^2 / (4 pi) and loop parameter g_4^2 / (16 pi^2)
         alpha_4d = g4_rep**2 / (4 * mp.pi)
-        # For V_min = 0 (Minkowski threshold A_eff = 3): implied b_a*ell = 1/(sqrt(3/(1+lgp)) - 1)
         b_a_Mink_ratio = None
         if 1 + lgp_at > 0 and 3 / (1 + lgp_at) > 0:
             denom = mp.sqrt(3 / (1 + lgp_at)) - 1
             if denom > 0:
                 b_a_Mink_ratio = mp_str(1 / (denom * ell_sol), 20)
+
+        # (c) Exact local dS minimum of Eq. (4.19) at pure E8 b_{E8} = 30/(8 pi^2)
+        lo_b, hi_b = bracket_e8
+        assert dlnV_e8_fn(lo_b) < 0 and dlnV_e8_fn(hi_b) > 0, f"{name}: bad E8 bracket"
+        # Bisect cleanly then refine with findroot
+        a_bi, b_bi = lo_b, hi_b
+        for _ in range(40):
+            m_bi = (a_bi + b_bi) / 2
+            if dlnV_e8_fn(m_bi) < 0:
+                a_bi = m_bi
+            else:
+                b_bi = m_bi
+        ell_e8 = mp.findroot(dlnV_e8_fn, (a_bi + b_bi) / 2)
+        assert abs(dlnV_e8_fn(ell_e8)) < mp.mpf("1e-65")
+        f_e8 = f_fn(ell_e8)
+        exp_e8 = mp.exp(-B_val / mp.sqrt(ell_e8))
+        lgp_e8 = lgp_fn(ell_e8)
+        g4_e8 = mp.sqrt(2 * ell_e8 / (1 + f_e8))
+        V_e8 = V_e8_fn(ell_e8)
+        h_l = mp.mpf("1e-22")
+        d2V_e8 = (V_e8_fn(ell_e8 + h_l) - 2 * V_e8 + V_e8_fn(ell_e8 - h_l)) / (h_l**2)
+        assert V_e8 > 0 and d2V_e8 > 0 and (1 + lgp_e8) > 0
+        # Verify 2-digit floor truncation of g4_e8 matches printed g4_rep
+        g4_trunc_2dp = mp.floor(g4_e8 * 100) / 100
+        assert g4_trunc_2dp == g4_rep, f"{name}: g4_trunc_2dp={g4_trunc_2dp} != {g4_rep}"
+
         shenker_examples.append({
             "name": name,
             "B_over_pi": mp_str(B_val / mp.pi, 10),
             "g4_reported": mp_str(g4_rep, 10),
             "f_reported": mp_str(f_rep, 10),
             "exp_reported": mp_str(exp_rep, 10),
-            "ell_inferred": mp_str(ell_sol, 25),
-            "f_at_ell": mp_str(f_at, 25),
-            "exp_at_ell": mp_str(exp_at, 25),
+            "ell_from_truncated_g4": mp_str(ell_sol, 25),
+            "f_at_ell_from_truncated_g4": mp_str(f_at, 25),
+            "exp_at_ell_from_truncated_g4": mp_str(exp_at, 25),
+            "rel_diff_f_trunc_g4_vs_reported": mp_str((f_at - f_rep) / f_rep, 12),
             "one_plus_ell_gprime": mp_str(1 + lgp_at, 25),
             "no_ghost_1_plus_lgp_pos": no_ghost,
+            "ell_E8_min": mp_str(ell_e8, 25),
+            "g4_E8_min": mp_str(g4_e8, 25),
+            "g4_E8_min_truncated_2dp": mp_str(g4_trunc_2dp, 6),
+            "f_at_ell_E8_min": mp_str(f_e8, 25),
+            "exp_at_ell_E8_min": mp_str(exp_e8, 25),
+            "rel_diff_f_E8_vs_reported": mp_str((f_e8 - f_rep) / f_rep, 12),
+            "one_plus_ell_gprime_E8_min": mp_str(1 + lgp_e8, 25),
+            "V_rho_E8_min": mp_str(V_e8, 20),
+            "d2V_rho_E8_min": mp_str(d2V_e8, 20),
+            "dlnV_E8_min_residual": mp_str(abs(dlnV_e8_fn(ell_e8)), 12),
             "A_eff_if_E8_ba": mp_str(A_e8, 25),
             "b_a_for_Minkowski_A_eq_3": b_a_Mink_ratio,
             "alpha_4d": mp_str(alpha_4d, 20),
-            "f_exceeds_unity": bool(abs(f_at) >= 1),
+            "f_exceeds_unity": bool(abs(f_e8) >= 1),
+            "f_exceeds_unity_from_truncated_g4": bool(abs(f_at) >= 1),
         })
 
-    # Verify linear-multiplet exact V_rho(ell) at b_a = 30/(8 pi^2) for Example 1 has a dS min near ell_sol!
+    # Verify linear-multiplet exact V_rho(ell) at b_a = 30/(8 pi^2) for Example 1 has a dS min near ell_E8=1.454!
     # Check cancellation of Example 2 coefficients: |A0 + A1| / |A0|
     ex2_cancel_ratio = mp.mpf(abs(-7372 + 7254)) / mp.mpf(7372)
 
@@ -483,9 +550,23 @@ def main() -> int:
             },
         },
         "shenker_linear_multiplet_audit": {
+            "b_E8_assumed": mp_str(b_e8, 25),
             "examples": shenker_examples,
             "example_2_coeff_cancellation_ratio": mp_str(ex2_cancel_ratio, 20),
-            "control_caveat": "Examples 1 and 3 have f(ell) > 1 and g_4 = 0.70-0.99; Example 2 relies on 1.6% cancellation between A0=-7372 and A1=7254; O(e^{-1/g_s}) heterotic coefficients remain uncomputed from first principles.",
+            "discrepancy_diagnosis": (
+                "Inverting Eq. (4.18) ell/(1+f(ell)) = g_4^2/2 at the 2-digit floor-truncated printed g_4 "
+                "(0.99, 0.84, 0.70 in arXiv:2212.03876v2 Eqs. (4.26),(4.28),(4.29)) gives "
+                "f = (1.656, 0.346, 1.746), which differ by 11%-17% from the printed values (1.92, 0.39, 2.1) "
+                "because e^{-B/sqrt(ell)} amplifies the 0.005-0.008 truncation of g_4. "
+                "Direct minimization of Eq. (4.19) with pure E_8 b_{E8}=30/(8 pi^2) (numeric b_a not printed in Sec. 4) "
+                "yields g_4 = (0.9978, 0.8454, 0.7064) (floor-truncating to 0.99, 0.84, 0.70), "
+                "f = (1.9208, 0.3995, 2.1086), and exp = (7.388e-2, 1.385e-4, 0.1176), matching Figure 8 and Eqs. (4.26),(4.28),(4.29)."
+            ),
+            "control_caveat": (
+                "Examples 1 and 3 have <f(ell)> = 1.92, 2.1 > 1 printed (1.921, 2.109 at b_{E8} min; 1.656, 1.746 from truncated-g_4 inversion) "
+                "with g_4 = 0.99, 0.70; Example 2 has <f(ell)> = 0.39 printed (0.400 at b_{E8} min; 0.346 from truncated-g_4 inversion) "
+                "and relies on 1.6% cancellation between A0=-7372 and A1=7254; O(e^{-1/g_s}) heterotic coefficients remain uncomputed from first principles."
+            ),
         },
         "crosscheck_scalars": {
             "B0_T_i": mp_str(B0, 30),
@@ -497,6 +578,16 @@ def main() -> int:
             "A_bound_T_i_m1": mp_str(A_bound_i_m1, 30),
             "eta_i_abs": mp_str(abs(mfi["eta"]), 30),
             "eta_rho_abs": mp_str(abs(mfr["eta"]), 30),
+            "Ex1_f_trunc_g4": shenker_examples[0]["f_at_ell_from_truncated_g4"],
+            "Ex1_ell_E8_min": shenker_examples[0]["ell_E8_min"],
+            "Ex1_g4_E8_min": shenker_examples[0]["g4_E8_min"],
+            "Ex1_f_E8_min": shenker_examples[0]["f_at_ell_E8_min"],
+            "Ex2_ell_E8_min": shenker_examples[1]["ell_E8_min"],
+            "Ex2_f_E8_min": shenker_examples[1]["f_at_ell_E8_min"],
+            "Ex3_f_trunc_g4": shenker_examples[2]["f_at_ell_from_truncated_g4"],
+            "Ex3_ell_E8_min": shenker_examples[2]["ell_E8_min"],
+            "Ex3_g4_E8_min": shenker_examples[2]["g4_E8_min"],
+            "Ex3_f_E8_min": shenker_examples[2]["f_at_ell_E8_min"],
         },
         "assertions_passed": True,
     }
@@ -504,7 +595,7 @@ def main() -> int:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(f"T3_OK: T=i n=0 window=({mp_str(A_min_i_n0,8)}, {mp_str(A_max_i_n0,8)}), Ex1 1+lg'={shenker_examples[0]['one_plus_ell_gprime'][:10]}")
+    print(f"T3_OK: T=i n=0 window=({mp_str(A_min_i_n0,8)}, {mp_str(A_max_i_n0,8)}), Ex1 f(trunc/E8)=({shenker_examples[0]['f_at_ell_from_truncated_g4'][:6]}/{shenker_examples[0]['f_at_ell_E8_min'][:6]}), Ex3=({shenker_examples[2]['f_at_ell_from_truncated_g4'][:6]}/{shenker_examples[2]['f_at_ell_E8_min'][:6]})")
     return 0
 
 
