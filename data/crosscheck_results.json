@@ -1,0 +1,11 @@
+{
+  "schema": "pc2349-crosscheck/1",
+  "compiler": "g++ -std=c++17 -O2 -Wall -Wextra -Werror",
+  "max_rel_err_T1": 2.58459346088512e-15,
+  "max_rel_err_T2": 2.274756605714485e-15,
+  "max_rel_err_T3": 2.39936495737637e-15,
+  "max_rel_err_T4": 5.951789174464041e-16,
+  "max_rel_err_T5": 2.938133703793568e-15,
+  "max_rel_err_all": 2.938133703793568e-15,
+  "passed": true
+}

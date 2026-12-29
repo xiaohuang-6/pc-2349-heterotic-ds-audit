@@ -1,0 +1,124 @@
+{
+  "schema": "pc2349-t3/1",
+  "dps": 80,
+  "sympy_checks": {
+    "factorization_verified": true,
+    "perturbative_A_formula": "(1 + 2 * a_gc * s)^2",
+    "class_A_dTTb_exact_formula": "((2 - 3*A)*L4 - 2*A*|H|^2) / (T - Tb)^2",
+    "class_A_dTTb_matches_eq_2_44_at_A0": true,
+    "class_A_dTTb_matches_eq_2_43_general": false,
+    "class_A_no_go_dTTb_at_A0_negative": true,
+    "linear_multiplet_ODE_residual_zero": true
+  },
+  "chowla_selberg_errors_80dps": {
+    "eta_i": "0.0",
+    "E4_i": "2.10843958865e-81",
+    "E6_i": "0.0",
+    "G2hat_i": "0.0",
+    "eta_rho": "1.05421979432e-81",
+    "E4_rho": "1.02935338721e-81",
+    "E6_rho": "5.48194293048e-80",
+    "G2hat_rho": "3.57223218828e-82"
+  },
+  "fixed_point_windows": {
+    "T_eq_i_m0_n0": {
+      "B0_exact": "1.5964226498308697072187204605655011",
+      "A_min": "0.40357735016913029278127953943449895",
+      "A_max": "3.5964226498308697072187204605655011",
+      "dS_min_window": "(3, 3.59642264983)",
+      "dS_test_A3p3_V": "0.88749756347310103513082297795",
+      "dS_test_A3p3_da2V": "0.784517592569722032927898929528",
+      "dS_test_A3p3_dt2V": "33.371405468527596048701414381",
+      "above_Amax_A3p7_dt2V": "37.98004301947013498989989",
+      "above_Amax_A3p7_da2V": "-0.2741297044804127677472825"
+    },
+    "T_eq_i_m0_n1": {
+      "A_max": "16.367803848477827364968484145089509",
+      "test_A5p0_V": "3992.20060809556485352849231032",
+      "test_A5p0_da2V": "454998.8043626920561515865",
+      "test_A5p0_dt2V": "799153.7359280379322590992"
+    },
+    "T_eq_i_m1_n0": {
+      "V_independent_of_A": "405427.894889187063974524791563",
+      "A_bound_Eq_3_10": "29.934415246899277965676541777",
+      "killed_by_F_S_eq_0": true
+    },
+    "T_eq_rho_n0_m0": {
+      "dS_min_condition": "A > 3 (and K\u00e4hler min for all A > 2)",
+      "test_A4p0_V": "2.77629217150645668686840685605",
+      "test_A4p0_dt2V": "11.1051686860258267474736274242",
+      "test_A4p0_da2V": "11.1051686860258267474736274242",
+      "test_A2p5_V_AdS": "-1.388146085753228343434203"
+    },
+    "T_eq_rho_n1_m0": {
+      "V_independent_of_A": "16639.3128564090522007715523321",
+      "killed_by_F_S_eq_0": true
+    }
+  },
+  "shenker_linear_multiplet_audit": {
+    "examples": [
+      {
+        "name": "Example_1_trivial_poly",
+        "B_over_pi": "1.0",
+        "g4_reported": "0.99",
+        "f_reported": "1.92",
+        "exp_reported": "0.074",
+        "ell_inferred": "1.301559735025712786089216",
+        "f_at_ell": "1.65597333950762735657426",
+        "exp_at_ell": "0.06369128228875489832977923",
+        "one_plus_ell_gprime": "0.3759401696097557790324134",
+        "no_ghost_1_plus_lgp_pos": true,
+        "A_eff_if_E8_ba": "3.433513253349654435358431",
+        "b_a_for_Minkowski_A_eq_3": "0.42101700538637957032",
+        "alpha_4d": "0.077993879862183309294",
+        "f_exceeds_unity": true
+      },
+      {
+        "name": "Example_2_q_minus_half",
+        "B_over_pi": "2.0",
+        "g4_reported": "0.84",
+        "f_reported": "0.39",
+        "exp_reported": "0.00013",
+        "ell_inferred": "0.4749119569781569447131008",
+        "f_at_ell": "0.34612232703559224691922",
+        "exp_at_ell": "0.0001097343134026842886245438",
+        "one_plus_ell_gprime": "0.3457879332915331881554114",
+        "no_ghost_1_plus_lgp_pos": true,
+        "A_eff_if_E8_ba": "14.79830676713304348364859",
+        "b_a_for_Minkowski_A_eq_3": "1.082332457052658355",
+        "alpha_4d": "0.056149863922820674459",
+        "f_exceeds_unity": false
+      },
+      {
+        "name": "Example_3_q_plus_half",
+        "B_over_pi": "0.6",
+        "g4_reported": "0.7",
+        "f_reported": "2.1",
+        "exp_reported": "0.11",
+        "ell_inferred": "0.67281881493162243443201",
+        "f_at_ell": "1.746199244618867079314326",
+        "exp_at_ell": "0.1004584803992544118653126",
+        "one_plus_ell_gprime": "0.368999691399901920445351",
+        "no_ghost_1_plus_lgp_pos": true,
+        "A_eff_if_E8_ba": "8.902199647087107965810929",
+        "b_a_for_Minkowski_A_eq_3": "0.80281931798907378676",
+        "alpha_4d": "0.038992961057514357263",
+        "f_exceeds_unity": true
+      }
+    ],
+    "example_2_coeff_cancellation_ratio": "0.016006511123168746609",
+    "control_caveat": "Examples 1 and 3 have f(ell) > 1 and g_4 = 0.70-0.99; Example 2 relies on 1.6% cancellation between A0=-7372 and A1=7254; O(e^{-1/g_s}) heterotic coefficients remain uncomputed from first principles."
+  },
+  "crosscheck_scalars": {
+    "B0_T_i": "1.59642264983086970721872046057",
+    "A_max_T_i_n0": "3.59642264983086970721872046057",
+    "A_min_T_i_n0": "0.403577350169130292781279539434",
+    "V_T_i_n0_A3p3": "0.88749756347310103513082297795",
+    "V_T_rho_n0_A4p0": "2.77629217150645668686840685605",
+    "V_T_i_m1_n0": "405427.894889187063974524791563",
+    "A_bound_T_i_m1": "29.934415246899277965676541777",
+    "eta_i_abs": "0.768225422326056659002594179576",
+    "eta_rho_abs": "0.800579402820038020982754817769"
+  },
+  "assertions_passed": true
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "pc2349-t2/1",
+  "dps": 80,
+  "general_theorem": {
+    "potential": "V(Phi, sigma) = -C0(sigma) * exp(alpha * Phi) + exp(f(Phi))",
+    "V_star": "C0 * exp(alpha * Phi_star) * (alpha / f'_star - 1)",
+    "d2V_dPhi2_star": "alpha * C0 * exp(alpha * Phi_star) * (f'_star - alpha + f''_star / f'_star)",
+    "positivity_iff": "0 < f'_star < alpha",
+    "log_concave_no_go": "f'' <= 0 and V_* > 0 ==> d2V/dPhi2_* < 0 strictly",
+    "single_exp_eta_V_canon": "-a",
+    "double_exp_fpp": "-2 * a * exp(-Phi) < 0 strictly for all a > 0"
+  },
+  "racetrack_log_convex_escape_witness": {
+    "model": "V(Phi) = -exp(2*Phi) + exp(Phi) + 0.26 * exp(3*Phi)",
+    "u_star_exp_Phi": "1.8833866358747986608417474504544188",
+    "Phi_star": "0.63307155832414557283526931210964105",
+    "V_star": "0.073209350519268627875910735811989636",
+    "f_prime_star": "1.9595568063351928217909230248844815",
+    "f_double_prime_star": "0.99836434808619090052584122688877834",
+    "d2V_dPhi2_star": "3.3275171686339855544280304860368997"
+  },
+  "audit_2506_04059v2": {
+    "parameters": {
+      "A": "2.4000000000000000000e-5",
+      "B": "0.00011000000000000000000",
+      "C2": "36.000000000000000000",
+      "D": "6.3000000000000000000e-6",
+      "a_2pi_over_9": "0.698131700797731830769476307395",
+      "b_1_over_3": "0.333333333333333333333333333333",
+      "gs_reported": "0.13700000000000000000",
+      "Phi_reported": "-1.98777435315401213673878423607",
+      "e2sigma_exact_2B_over_A": "9.16666666666666666666666666667",
+      "A_from_C2_over_4": "9.0000000000000000000",
+      "V_claimed_AppB": "1.5500000000000000000e-6",
+      "H_claimed_AppB": "0.00071900000000000000000",
+      "H_from_V_claimed": "0.000718795288428260822491131393300"
+    },
+    "single_exp_crit": {
+      "gs_crit": "1.48950567595630826288340364252",
+      "Phi_crit": "0.398444303809329335992581144311",
+      "V_crit": "5.41606446542208871857989301465e-6",
+      "d2V_dPhi2_crit": "-7.56225259375056207243934027500e-6",
+      "is_dS": true,
+      "is_tachyonic_in_Phi": true
+    },
+    "double_exp_appA_at_reported_point": {
+      "h_star_b_plus_2a_over_gs": "10.525036994614089986902330521588006",
+      "h_star_exceeds_2": true,
+      "V_appA": "-2.4448602190324178981792398840248145e-8",
+      "dV_dPhi": "-4.7859493549989535209056376552727863e-8",
+      "dV_dsigma": "0e-86",
+      "d2V_dPhi2": "-8.6037628185580556034133425235324740e-8",
+      "d2V_dsigma2": "1.9656261818181818181818181818181818e-7",
+      "d2V_dPhidsigma": "0e-86",
+      "exact_roots_in_gs_0p05_to_1p0": [
+        {
+          "gs_root": "0.327409590864084446954819261374",
+          "Phi_root": "-1.11654332044824950010334746516",
+          "V_at_root": "-7.92896058420412763897642268869e-8",
+          "d2V_dPhi2_at_root": "4.68818671669209226707197969058e-7",
+          "is_dS": false,
+          "is_local_min_in_Phi": true
+        }
+      ]
+    },
+    "double_exp_appB_at_reported_point": {
+      "V_appB": "0.046737815826537704491748891986714608",
+      "V_appB_over_claimed_1p55e_6": "30153.4295655081964462896077334",
+      "dV_dPhi": "5.0421815540919555700034532538181228e-8",
+      "dV_dsigma": "-0.28042674680691209616829451540195342",
+      "d2V_dPhi2": "1.1052498999623762578404839294649344e-7",
+      "d2V_dsigma2": "1.6825602842788543951915852742299023",
+      "d2V_dPhidsigma": "0e-86",
+      "is_stationary_in_sigma": false
+    },
+    "D_formula_check_Eq35": {
+      "D_if_Ref_eq_gs_inv2": "0.002635330018353285040989969",
+      "D_if_Ref_eq_1_over_4pi_gs2": "0.03311653370177334107652517",
+      "D_if_Ref_eq_1": "0.1404086535432513741270163"
+    },
+    "einstein_frame_scalings_10D_to_4D": {
+      "H_flux_Habc2_tree": "2*Phi - 6*sigma",
+      "internal_curvature_R6": "2*Phi - 2*sigma",
+      "geometric_f_flux_f2": "2*Phi - 2*sigma",
+      "nongeom_Q_flux_Q2": "2*Phi + 2*sigma",
+      "nongeom_R_flux_R2": "2*Phi + 6*sigma",
+      "alpha_prime_H4_or_R6_sq": "2*Phi - 4*sigma",
+      "alpha_prime_H4": "2*Phi - 12*sigma",
+      "alpha_prime_R_flux_4": "2*Phi + 12*sigma"
+    }
+  },
+  "crosscheck_scalars": {
+    "h_star_2506": "10.5250369946140899869023305216",
+    "V_appA_2506": "-2.44486021903241789817923988402e-8",
+    "dV_dPhi_appA_2506": "-4.78594935499895352090563765527e-8",
+    "V_appB_2506": "0.0467378158265377044917488919867",
+    "dV_dsigma_appB_2506": "-0.280426746806912096168294515402",
+    "V_single_crit_2506": "5.41606446542208871857989301465e-6",
+    "Vpp_single_crit_2506": "-7.56225259375056207243934027500e-6",
+    "u_esc": "1.88338663587479866084174745045",
+    "V_esc": "0.0732093505192686278759107358120"
+  },
+  "assertions_passed": true
+}
