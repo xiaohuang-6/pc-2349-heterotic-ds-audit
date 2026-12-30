@@ -293,24 +293,31 @@ int main(int argc, char** argv) {
         rel(ex3_f_e8, json_num(s3, "Ex3_f_E8_min")),
     });
 
-    // Theorem 4: Modular integrals & Bessel K_2
+    // Theorem 4: Modular integrals & Scherk-Schwarz Bessel K_{5/2} (D=4 noncompact + 1 circle, Eq. 2.18)
     double I002 = I2_nm(0.0, 0);
     double I012 = I2_nm(0.0, 1);
     double I022 = I2_nm(0.0, 2);
     double I0501 = I1_n0(0.5);
     double Im112 = I2_nm(-1.0, 1);
-    double bes_d4_r2 = 2.0 * std::pow(0.5, 2.0) * bessel_k_int(2.0, 4.0 * kPi);
+    double x4 = 4.0 * kPi;
+    double bes_d4_nu1_r2 = (1.0 / std::pow(2.0 * kPi * 2.0, 4.0)) * std::pow(2.0, -1.5) * std::pow(kPi, -2.5)
+                         * std::pow(x4, 2.5) * bessel_k_int(2.5, x4);
+    double z5_val = 0.0;
+    for (int k = 10000; k >= 1; --k) z5_val += 1.0 / std::pow(static_cast<double>(k), 5.0);
+    double massless_d4_nu1_r2 = 93.0 * z5_val / (1024.0 * std::pow(kPi, 6.0) * 16.0);
     double err_t4 = std::max({
         rel(I002, json_num(s4, "I_0_0_2")),
         rel(I012, json_num(s4, "I_0_1_2")),
         rel(I022, json_num(s4, "I_0_2_2")),
         rel(I0501, json_num(s4, "I_0p5_0_1")),
         rel(Im112, json_num(s4, "I_m1_1_2")),
-        rel(bes_d4_r2, json_num(s4, "bessel_D4_R2")),
+        rel(bes_d4_nu1_r2, json_num(s4, "bessel_D4_nu1_R2")),
+        rel(massless_d4_nu1_r2, json_num(s4, "massless_D4_nu1_R2")),
     });
 
-    // Theorem 5: Banks-Zaks 2-loop & exact Bessel 3-loop dS no-go
+    // Theorem 5: Banks-Zaks 2-loop & exact Bessel s=5/2 (D=4 noncompact + 1 circle) 3-loop dS no-go
     double Rmix = 1.0 / (9.0 * kPi);
+    double xmix = 2.0 / 9.0;
     double L1m = -std::pow(1.0 / Rmix, 2.0) * std::exp(-2.0 * kPi * Rmix);
     double L2m = std::pow(1.0 / Rmix, 4.0);
     double gs_mix = std::sqrt(-5.0 * L1m / (9.0 * L2m));
@@ -324,32 +331,38 @@ int main(int argc, char** argv) {
     double HRR = (p1pm + p1m * p1m) * T1m + (p2pm + p2m * p2m) * T2m;
     double detH = Hpp * HRR - HpR * HpR;
     double R4d = 1.0 / (3.0 * kPi);
-    double x2K2_0p5 = 0.5 * 0.5 * bessel_k_int(2.0, 0.5);
-    double x2K2_1p5 = 1.5 * 1.5 * bessel_k_int(2.0, 1.5);
-    double x2K2_2p0 = 2.0 * 2.0 * bessel_k_int(2.0, 2.0);
-    double dx2K2_1p5 = -1.5 * 1.5 * bessel_k_int(1.0, 1.5);
-    double dx2K2_2p0 = -2.0 * 2.0 * bessel_k_int(1.0, 2.0);
+    double R9d = 1.0 / (4.0 * kPi);
+    double s52_ratio_mix = 1.0 + xmix * xmix * (xmix + 1.0) / (4.0 * (xmix * xmix + 3.0 * xmix + 3.0));
+    double s52_over_asymp_mix = (xmix * xmix + 3.0 * xmix + 3.0) / (xmix * xmix);
+    double x52K52_0p5 = std::pow(0.5, 2.5) * bessel_k_int(2.5, 0.5);
+    double x52K52_1p5 = std::pow(1.5, 2.5) * bessel_k_int(2.5, 1.5);
+    double x52K52_2p0 = std::pow(2.0, 2.5) * bessel_k_int(2.5, 2.0);
+    double dx52K52_1p5 = -std::pow(1.5, 2.5) * bessel_k_int(1.5, 1.5);
+    double dx52K52_2p0 = -std::pow(2.0, 2.5) * bessel_k_int(1.5, 2.0);
     double xi3 = 0.94, xs = 1.5, Rs = xs / (2.0 * kPi), C3 = 1e4;
-    double L1s = 2.0 * (1.0 / (Rs * Rs)) * bessel_k_int(2.0, xs);
+    double At3 = std::sqrt(2.0 / kPi) / (4.0 * kPi * kPi);
+    double L1s = At3 * std::pow(Rs, -4.0) * x52K52_1p5;
     double u3 = (3.0 * std::sqrt(xi3) + std::sqrt(9.0 * xi3 - 8.0)) / 4.0;
     double eps3 = 1.0 - 2.0 * std::sqrt(xi3) * u3 + u3 * u3;
     double ys = u3 * std::sqrt(L1s / (C3 / std::pow(Rs, 4.0)));
     double Vs = eps3 * L1s * ys * ys;
-    double At3 = 1.0 / (2.0 * kPi * kPi);
-    double dVs_dR = -(4.0 / Rs) * Vs - (2.0 * kPi / std::pow(Rs, 4.0)) * At3 * ys * ys * xs * xs * bessel_k_int(1.0, xs);
+    double dVs_dR = -(4.0 / Rs) * Vs - (2.0 * kPi / std::pow(Rs, 4.0)) * At3 * ys * ys * std::pow(xs, 2.5) * bessel_k_int(1.5, xs);
     double err_t5 = std::max({
         rel(Rmix, json_num(s5, "mixed_R_star")),
         rel(gs_mix, json_num(s5, "mixed_gs_coeff")),
         rel(lam_mix, json_num(s5, "mixed_Lambda_coeff")),
         rel(detH, json_num(s5, "mixed_det_H")),
+        rel(s52_ratio_mix, json_num(s5, "mixed_bessel_s52_ratio_at_x_star")),
+        rel(s52_over_asymp_mix, json_num(s5, "mixed_bessel_s52_over_asymp_at_x_star")),
         rel(R4d, json_num(s5, "frame4d_R_star")),
-        rel(x2K2_0p5, json_num(s5, "x2K2_at_0p5")),
-        rel(x2K2_1p5, json_num(s5, "x2K2_at_1p5")),
-        rel(x2K2_2p0, json_num(s5, "x2K2_at_2p0")),
-        rel(dx2K2_1p5, json_num(s5, "d_x2K2_at_1p5")),
-        rel(dx2K2_2p0, json_num(s5, "d_x2K2_at_2p0")),
-        rel(Vs, json_num(s5, "bessel_3L_V_at_1p5_xi0p94")),
-        rel(dVs_dR, json_num(s5, "bessel_3L_dVdR_at_1p5_xi0p94")),
+        rel(R9d, json_num(s5, "frame9d_R_star")),
+        rel(x52K52_0p5, json_num(s5, "x52K52_at_0p5")),
+        rel(x52K52_1p5, json_num(s5, "x52K52_at_1p5")),
+        rel(x52K52_2p0, json_num(s5, "x52K52_at_2p0")),
+        rel(dx52K52_1p5, json_num(s5, "d_x52K52_at_1p5")),
+        rel(dx52K52_2p0, json_num(s5, "d_x52K52_at_2p0")),
+        rel(Vs, json_num(s5, "bessel_3L_s52_V_at_1p5_xi0p94")),
+        rel(dVs_dR, json_num(s5, "bessel_3L_s52_dVdR_at_1p5_xi0p94")),
     });
 
     double max_err = std::max({err_t1, err_t2, err_t3, err_t4, err_t5});

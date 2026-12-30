@@ -124,7 +124,7 @@ def main() -> int:
         "rel_diff_4D_vs_pub": re_r_4d.str(10, radius=False),
         "threshold": "0.02 (and 2pi M_1 R_* >= 1 for asymptotic validity)",
         "flagged": bool(re_r_mix > arb("0.02") or re_r_4d > arb("0.02") or x_mix < arb(1)),
-        "note": "Exact algebra matches mixed (10D alpha=(5/2,9/2), D_R=4), but 4D frame gives 1/(3 pi M_1) (3x larger) and 2pi M_1 R_* = 2/9 < 1 violates the large-R asymptotic of Eq. (1.2); exact Bessel K_{D/2} removes the 2-loop root.",
+        "note": "Exact algebra matches mixed (10D alpha=(5/2,9/2), D=4, nu_c=1), consistent 4D frame gives 1/(3 pi M_1) (3x larger), 10D heterotic on S^1 (D=9, nu_c=1) gives 1/(4 pi M_1), and 2pi M_1 R_* = 2/9 < 1 violates the large-R asymptotic of Eq. (1.2); per Eqs. (2.18)-(2.19), exact Bessel kernel R^{-D} x^{(D+1)/2} K_{(D+1)/2}(x) (asymp. R^{-D/2} e^{-x}) removes the 2-loop root.",
     })
 
     # AUD-06: 2412.01914v1 Eq. (1.12) numerical prefactors 0.024 and 0.023

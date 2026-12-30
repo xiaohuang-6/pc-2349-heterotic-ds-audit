@@ -12,8 +12,11 @@ Certifies (SymPy + 60-dps mpmath + 80-dps python-flint Arb):
   2. Exact Model C tree-level BPS tachyon-free corridor (1608.04582v2 Eqs. 6.16-6.18):
        (T_2 + T_2^{-1})^{-1} <= U_2 <= (T_2 + T_2^{-1}) / 4
      proving T_2 = 1 forces isolated point U_2 = 1/2 and computing exact corridor width vs T_2.
-  3. Exact D-dimensional Scherk-Schwarz one-loop Casimir coefficient (massless sector) and
-     exact massive-state modified Bessel K_{D/2}(2 pi M_1 R) vs large-R asymptotic error.
+  3. Exact Scherk-Schwarz one-loop Casimir coefficient (massless sector) and exact
+     massive-state modified Bessel K_{(D+1)/2}(2 pi M_1 R) kernel vs large-R asymptotic
+     R^{-D/2} exp(-2 pi M_1 R) for D noncompact dimensions and nu_c = 1 circle
+     (arXiv:2412.01914v1 Eqs. (2.15)-(2.19); also noting s = D/2 applies when D_tot = D
+     includes the circle, i.e., D - 1 noncompact dimensions + 1 circle).
   4. Exact Wilson-score 95% confidence intervals (Arb 80-dps) for Detraux et al. (2407.19980v2)
      Table 5 (10^9 sample) and the 2/84 negative-Lambda_1 fertile cores.
 """
@@ -227,43 +230,95 @@ def main() -> int:
             "width": (s / 4 - 1 / s).str(20, radius=False),
         })
 
-    # 4. Exact D-dimensional Scherk-Schwarz one-loop Casimir coefficient (massless sector) & Bessel K_{D/2}
-    #    For a single circle of radius R with antiperiodic fermions (half-integer momentum shift):
-    #    V_1(R) = (n_F - n_B) * Gamma((D+1)/2) / (2 * pi^((D+1)/2) * (2 R)^D) * (1 - 2^{-D}) * zeta(D+1) ...
-    #    Verify exact Schwinger integral directly in mpmath:
-    #      I_SS(D, R) = int_0^infty dt / t^{D/2 + 1} * sum_{w odd} exp(-pi w^2 R^2 / t)
-    #    Change u = pi w^2 R^2 / t => t = pi w^2 R^2 / u, dt/t = -du/u:
-    #      = Gamma(D/2) / (pi R^2)^{D/2} * sum_{w odd > 0} 2 * w^{-D}
-    #      = 2 * Gamma(D/2) / (pi^{D/2} R^D) * (1 - 2^{-D}) * zeta(D)
-    #    Check D = 4: 2 * 1 / (pi^2 R^4) * (15/16) * (pi^4/90) = pi^2 / (48 R^4)!
-    #    Verify massive level M_1 > 0 via exact Bessel identity:
-    #      int_0^infty dt / t^{D/2 + 1} exp(-pi w^2 R^2 / t - pi M_1^2 t)
-    #      = 2 (M_1 / (w R))^{D/2} K_{D/2}(2 pi w M_1 R)!
+    # 4. Exact Scherk-Schwarz one-loop Casimir coefficient (massless sector) & Bessel K_{(D+1)/2}
+    #    Following arXiv:2412.01914v1 Eqs. (2.15)-(2.19) for D noncompact dimensions and nu_c = 1
+    #    compact Scherk-Schwarz circle of radius R (total large dimension D_tot = D + 1, s = (D+1)/2):
+    #      With alpha' = 1, M = 1/(2 pi), V_1 = R, G_{11} = R^2, G_tilde_{11} = 1, x = 2 pi M_1 R:
+    #      I_SS^{massive}(D, nu_c=1; R, M_1) = (2 / (2 pi)^D) * R * sum_{w odd} int_0^inf dt / t^{(D+1)/2 + 1}
+    #          * exp(-pi w^2 R^2 / t - pi M_1^2 t)
+    #        = (2 / (2 pi R)^D) * 2^{1 - (D+1)/2} * pi^{-(D+1)/2}
+    #          * sum_{w odd} (|w| x)^{(D+1)/2} K_{(D+1)/2}(|w| x) / |w|^{D+1}.
+    #    Summing the leading winding pair w = +/- 1 (factor 2):
+    #      L_1^{w=+/-1}(R) = (2 / (2 pi R)^D) * 2^{(3-D)/2} * pi^{-(D+1)/2} * x^{(D+1)/2} K_{(D+1)/2}(x)
+    #                      = (4 / (2 pi)^D) * (M_1 / R)^{D/2} * sqrt(M_1 R) * K_{(D+1)/2}(2 pi M_1 R)
+    #                      -> (2 / (2 pi)^D) * (M_1 / R)^{D/2} * exp(-2 pi M_1 R)   (x >> 1),
+    #    matching arXiv:2412.01914v1 Eqs. (1.2), (2.18)-(2.19) exactly!
+    #    (For massless sector M_1 = 0, lim_{x->0+} 2^{1-s} x^s K_s(x) = Gamma(s) gives Eq. (2.16):
+    #      I_SS^{massless}(D, nu_c=1; R) = 2 * Gamma((D+1)/2) / ((2 pi R)^D * pi^{(D+1)/2})
+    #                                      * (1 - 2^{-(D+1)}) * zeta(D+1).
+    #     For D_tot = D fixed, i.e., D - 1 noncompact dimensions + 1 circle (e.g., D=3, nu_c=1),
+    #     index s = D_tot/2 applies and yields pi^2 / (48 (2 pi R)^3) in D_tot = 4.)
+    x_sym = sp.symbols("x_sym", positive=True)
+    # Closed-form identity for D=4, nu_c=1 (s=5/2): x^{5/2} K_{5/2}(x) = sqrt(pi/2) e^{-x} (x^2 + 3x + 3)
+    k52_closed = sp.sqrt(sp.pi / 2) * sp.exp(-x_sym) * (x_sym**2 + 3 * x_sym + 3)
+    assert sp.simplify(sp.expand_func(x_sym ** sp.Rational(5, 2) * sp.besselk(sp.Rational(5, 2), x_sym)) - k52_closed) == 0
+
     ss_bessel_checks = []
-    for Dv in [4, 10]:
+    for Dv in [4, 9, 10]:
+        s_idx = mp.mpf(Dv + 1) / 2
         R_val = mp.mpf("2.0")
         M1_val = mp.mpf("1.0")
-        # Direct Schwinger integral for w = 1
-        I_num = mp.quad(lambda u: u ** (-mp.mpf(Dv) / 2 - 1) * mp.exp(-mp.pi * R_val**2 / u - mp.pi * M1_val**2 * u), [0, mp.inf])
-        I_bessel = 2 * (M1_val / R_val) ** (mp.mpf(Dv) / 2) * mp.besselk(mp.mpf(Dv) / 2, 2 * mp.pi * M1_val * R_val)
-        I_asymp = (M1_val / R_val) ** (mp.mpf(Dv) / 2) * mp.exp(-2 * mp.pi * M1_val * R_val) / mp.sqrt(M1_val * R_val)
+        x_val = 2 * mp.pi * M1_val * R_val
+        # Direct Schwinger integral for w = +1 (including circle factor R / (2 pi)^D)
+        pref_schw = R_val / (2 * mp.pi) ** Dv
+        I_num = pref_schw * mp.quad(
+            lambda u: u ** (-s_idx - 1) * mp.exp(-mp.pi * R_val**2 / u - mp.pi * M1_val**2 * u),
+            [0, mp.inf],
+        )
+        # Exact Eq. (2.18) form for w = +1 (half of w = +/-1):
+        I_bessel = (
+            mp.mpf(1) / (2 * mp.pi * R_val) ** Dv
+            * (2 ** (1 - s_idx))
+            * (mp.pi ** (-s_idx))
+            * (x_val**s_idx)
+            * mp.besselk(s_idx, x_val)
+        )
+        # Equivalent R^{-D/2} form: 2 * (1/(2 pi)^D) * (M_1/R)^{D/2} * sqrt(M_1 R) * K_{(D+1)/2}(x)
+        I_bessel_equiv = 2 / ((2 * mp.pi) ** Dv) * (M1_val / R_val) ** (mp.mpf(Dv) / 2) * mp.sqrt(M1_val * R_val) * mp.besselk(s_idx, x_val)
+        assert abs(I_bessel - I_bessel_equiv) / I_bessel < mp.mpf("1e-42")
+        # True large-R asymptotic (arXiv:2412.01914v1 Eq. (2.19) for w = +1): (1/(2 pi)^D) * (M_1/R)^{D/2} * e^{-x}
+        I_asymp = (1 / (2 * mp.pi) ** Dv) * (M1_val / R_val) ** (mp.mpf(Dv) / 2) * mp.exp(-x_val)
         rel_bessel = abs(I_num - I_bessel) / I_bessel
         rel_asymp = abs(I_bessel - I_asymp) / I_bessel
         assert rel_bessel < mp.mpf("1e-35")
-        # Massless Casimir integral (2 * sum_{w=1,3,5,...}):
-        I_massless_exact = 2 * mp.gamma(mp.mpf(Dv) / 2) / (mp.pi ** (mp.mpf(Dv) / 2) * R_val**Dv) * (1 - mp.mpf(2) ** (-Dv)) * mp.zeta(Dv)
-        # Check D=4 exact pi^2 / (48 R^4)
+        # Massless Casimir sum Eq. (2.16) for nu_c = 1 (sum over all odd w in Z, factor 2*(1-2^{-(D+1)})*zeta(D+1)):
+        I_massless_exact = (
+            2 * mp.gamma(s_idx)
+            / (((2 * mp.pi * R_val) ** Dv) * (mp.pi**s_idx))
+            * (1 - mp.mpf(2) ** (-(Dv + 1)))
+            * mp.zeta(Dv + 1)
+        )
         if Dv == 4:
-            assert abs(I_massless_exact - mp.pi**2 / (48 * R_val**4)) < mp.mpf("1e-40")
+            # 2 * (3/4 sqrt(pi)) / (16 pi^4 R^4 * pi^{5/2}) * (31/32) * zeta(5) = 93 zeta(5) / (1024 pi^6 R^4)
+            assert abs(I_massless_exact - 93 * mp.zeta(5) / (1024 * mp.pi**6 * R_val**4)) < mp.mpf("1e-42")
         ss_bessel_checks.append({
-            "D": Dv,
+            "D_noncompact": Dv,
+            "nu_c_circles": 1,
+            "D_total": Dv + 1,
+            "bessel_index_s": f"{Dv + 1}/2",
             "R": mp.nstr(R_val, 8),
             "M1": mp.nstr(M1_val, 8),
-            "I_massive_bessel_exact": mp.nstr(I_bessel, 25),
+            "x_2piM1R": mp.nstr(x_val, 15),
+            "I_massive_w1_bessel_exact": mp.nstr(I_bessel, 25),
+            "I_massive_w1_large_R_asymp_R_minus_D_over_2": mp.nstr(I_asymp, 25),
             "rel_err_quad_vs_bessel": mp.nstr(rel_bessel, 10),
             "rel_err_large_R_asymp": mp.nstr(rel_asymp, 12),
-            "I_massless_exact": mp.nstr(I_massless_exact, 25),
+            "I_massless_eq2p16_exact": mp.nstr(I_massless_exact, 25),
         })
+
+    # Also verify the D_tot = 4 setup where index s = D_tot/2 = 2 applies:
+    # D_noncompact = 3, nu_c = 1 circle of circumference L = 2 pi R (total 4D spacetime):
+    R_3p1 = mp.mpf("2.0")
+    L_3p1 = 2 * mp.pi * R_3p1
+    I_massless_3p1 = 2 * mp.gamma(2) / ((L_3p1**3) * (mp.pi**2)) * (1 - mp.mpf(2) ** (-4)) * mp.zeta(4)
+    assert abs(I_massless_3p1 - mp.pi**2 / (48 * L_3p1**3)) < mp.mpf("1e-42")
+    ss_Dtot_half_note = {
+        "setup": "D_noncompact = 3, nu_c = 1 (D_tot = 4): index s = D_tot/2 = 2 applies",
+        "R": mp.nstr(R_3p1, 8),
+        "L_2piR": mp.nstr(L_3p1, 15),
+        "I_massless_exact": mp.nstr(I_massless_3p1, 25),
+        "pi2_over_48_L3": mp.nstr(mp.pi**2 / (48 * L_3p1**3), 25),
+    }
 
     # 5. Exact Wilson-score 95% CIs on arXiv:2407.19980v2 Table 5 (N = 10^9 sample)
     t5_rows = [
@@ -282,7 +337,7 @@ def main() -> int:
         t5_ci.append({"criterion": name, "k": k, "N": N, "published": pub, "p_exact": p, "ci95_lo": lo, "ci95_hi": hi})
 
     result = {
-        "schema": "pc2349-t4/1",
+        "schema": "pc2349-t4/2",
         "dps": 45,
         "florakis_rizos_1608_04582v2": {
             "closed_forms": {"I_0_0_1": "-1/2", "I_0_0_2": "(1 - ln(3)) / 2"},
@@ -302,6 +357,7 @@ def main() -> int:
             "model_C_BPS_corridor": corridor,
         },
         "scherk_schwarz_bessel_checks": ss_bessel_checks,
+        "scherk_schwarz_Dtot_4_index_2_note": ss_Dtot_half_note,
         "detraux_2407_19980v2_table5_wilson_ci95": t5_ci,
         "crosscheck_scalars": {
             "I_0_0_2": mp.nstr(I2_vals["0"]["0"], 30),
@@ -312,7 +368,8 @@ def main() -> int:
             "model_A_total": mp.nstr(totA, 25),
             "model_B_total": mp.nstr(totB, 25),
             "model_C_total": mp.nstr(totC, 25),
-            "bessel_D4_R2": ss_bessel_checks[0]["I_massive_bessel_exact"],
+            "bessel_D4_nu1_R2": ss_bessel_checks[0]["I_massive_w1_bessel_exact"],
+            "massless_D4_nu1_R2": ss_bessel_checks[0]["I_massless_eq2p16_exact"],
         },
         "assertions_passed": True,
     }

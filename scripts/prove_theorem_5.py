@@ -1,28 +1,21 @@
 #!/usr/bin/env python3
 """Theorem 5: Banks-Zaks two-loop stabilization (arXiv:2412.01914v1),
-full 2x2 (phi, R) Hessian audit, frame-consistency check, exact Bessel kernel
-two-loop obstruction, and exact Bessel three-loop de Sitter no-go theorem.
+full 2x2 (phi, R) Hessian audit, frame-consistency check, exact Scherk-Schwarz
+Bessel K_{(D+1)/2} kernel two-loop obstruction, and exact Bessel three-loop
+de Sitter no-go theorem.
 
-Certifies (SymPy exact algebra + 80-dps mpmath / python-flint Arb):
-  1. Re-derives Abel-Basile-Matyas (2412.01914v1) Eqs. (1.5)-(1.12) symbolically.
-  2. Computes the FULL 2x2 Hessian in (phi, R) at the asymptotic critical point (phi_*, R_*),
-     confirming it is a true local AdS minimum in the asymptotic model.
-  3. Audits the dimensional-frame mix in Eqs. (1.5), (1.11), (1.12):
-     - Mixed (10D Einstein frame alpha=(5/2,9/2), D=4 in R): R_* = 1/(9 pi M_1),
-       gs_coeff = 0.023589... (pub 0.023), Lambda_coeff = -0.024316... (pub -0.024),
-       and 2 pi M_1 R_* = 2/9 = 0.2222 << 1 (outside large-R asymptotic regime!).
-     - Consistent 4D Einstein frame (alpha=(4,6), D=4): R_* = 1/(3 pi M_1) (3x larger!).
-     - Consistent 10D Einstein frame (alpha=(5/2,9/2), D=10): R_* = 5/(18 pi M_1) (2.5x larger!).
-  4. Replaces the large-R asymptotic exp(-2 pi M_1 R)/R^{D/2} by the exact modified Bessel
-     kernel 2 (M_1/R)^{D/2} K_{D/2}(2 pi M_1 R), proving zero two-loop roots for all R > 0.
-  5. Exact Bessel three-loop (and general n-loop massless-Casimir) dS no-go theorem:
-     In D_R=4 (nu=2), R^4 L_1^{Bessel}(R) = (A/(2 pi^2)) x^2 K_2(x) with d/dx [x^2 K_2(x)] =
-     -x^2 K_1(x) < 0 strictly for all x = 2 pi M_1 R > 0 (generally d/dx [x^nu K_nu(x)] =
-     -x^nu K_{nu-1}(x) < 0). For A > 0 (required by Theorem 1 for any 3-term dS minimum in phi),
-     d_R V = -(D_R/R) V - (2 pi M_1 / R^{D_R}) A_tilde e^{a1 phi} x^nu K_{nu-1}(x) < 0 strictly
-     whenever V >= 0 and R > 0. Thus NO three-loop de Sitter or Minkowski stationary point exists.
-     (The earlier asymptotic ansatz L_1 = A R^{-2} e^{-2 pi M_1 R} at x < 2 is withdrawn:
-     x^2 e^{-x} spuriously increases on (0, 2) and peaks at x = 2.)
+Revision 2 correction (per arXiv:2412.01914v1 Eqs. (2.15)-(2.19)):
+  For D noncompact dimensions and nu_c = 1 compact Scherk-Schwarz circle of radius R
+  (total large spacetime dimension D_tot = D + 1, Bessel index s = (D + 1)/2,
+  x = 2 pi M_1 R), the exact massive one-loop term scales as
+      L_1^{Bessel}(R) = -A_tilde * R^{-D} * x^{(D+1)/2} * K_{(D+1)/2}(x),
+      A_tilde = A * sqrt(2/pi) * (2 pi)^{-D/2},
+  which in the large-x limit K_s(x) ~ sqrt(pi/(2x)) e^{-x} reduces to
+      L_1^{asymp}(R) = -A * (M_1 / R)^{D/2} * e^{-2 pi M_1 R}  (Eq. (1.2)).
+  Prior Revision 0/1 claims that the true asymptotic power is R^{-(D+1)/2} e^{-x}
+  and that the mixed-frame root shifts to 2 pi M_1 R_* = -5/18 are WITHDRAWN.
+  (Index s = D/2 applies only when D_tot = D includes the circle, i.e.,
+  D - 1 noncompact dimensions + 1 circle, giving R^{-(D-1)} x^{D/2} K_{D/2}(x).)
 """
 from __future__ import annotations
 
@@ -43,83 +36,70 @@ mp.mp.dps = 80
 arb = flint.arb
 
 
-def analyze_bz_2loop(label: str, a1: mp.mpf, a2: mp.mpf, D_R: int, A: mp.mpf = mp.mpf(1), B: mp.mpf = mp.mpf(1), M1: mp.mpf = mp.mpf(1)) -> dict:
-    """Exact analytical & 2x2 Hessian audit for V(phi, R) = -A (M1/R)^{D_R/2} e^{-2pi M1 R} e^{a1 phi} + B/R^{D_R} e^{a2 phi}."""
-    # From d_phi V = 0: e^{(a2-a1) phi} = (a1/a2) * (-L1/L2)
-    # From d_R V = 0 at phi_*: d_R ln|L1| / d_R ln|L2| = a1 / a2
-    # (D_R/(2R) + 2 pi M1) / (D_R / R) = a1 / a2  =>  2 pi M1 R_* = D_R * (a1/a2 - 1/2)
+def analyze_bz_2loop(
+    label: str,
+    a1: mp.mpf,
+    a2: mp.mpf,
+    D_nc: int,
+    nu_c: int = 1,
+    A: mp.mpf = mp.mpf(1),
+    B: mp.mpf = mp.mpf(1),
+    M1: mp.mpf = mp.mpf(1),
+) -> dict:
+    """Exact analytical & 2x2 Hessian audit for V(phi, R) = -A (M1/R)^{D_nc/2} e^{-2pi M1 R} e^{a1 phi} + B/R^{D_nc} e^{a2 phi},
+    plus exact Scherk-Schwarz Bessel index s = (D_nc + nu_c)/2 obstruction check."""
     ratio = a1 / a2
     assert ratio > mp.mpf("0.5"), f"{label}: no positive R_*!"
-    x_star = mp.mpf(D_R) * (ratio - mp.mpf("0.5"))  # x = 2 pi M1 R_*
+    x_star = mp.mpf(D_nc) * (ratio - mp.mpf("0.5"))  # x = 2 pi M1 R_*
     R_star = x_star / (2 * mp.pi * M1)
 
-    L1_hat = -((M1 / R_star) ** (mp.mpf(D_R) / 2)) * mp.exp(-2 * mp.pi * M1 * R_star)
-    L2_hat = mp.mpf(1) / (R_star**D_R)
+    L1_hat = -((M1 / R_star) ** (mp.mpf(D_nc) / 2)) * mp.exp(-2 * mp.pi * M1 * R_star)
+    L2_hat = mp.mpf(1) / (R_star**D_nc)
     L1 = A * L1_hat
     L2 = B * L2_hat
-    e_da = -a1 * L1 / (a2 * L2)  # = g_s^{a2 - a1} (here a2 - a1 = 2!)
+    e_da = -a1 * L1 / (a2 * L2)
     phi_star = mp.log(e_da) / (a2 - a1)
     gs_star = mp.exp(phi_star)
     V_star = (1 - ratio) * L1 * mp.exp(a1 * phi_star)
 
-    # Full 2x2 Hessian in (phi, R) at (phi_*, R_*)!
-    # V = L1(R) e^{a1 phi} + L2(R) e^{a2 phi}, with L1(R) < 0, L2(R) > 0.
-    # Let p1(R) = L1'/L1 = -D_R/(2R) - 2pi M1, p2(R) = L2'/L2 = -D_R/R.
-    # Note p1' = +D_R/(2 R^2), p2' = +D_R / R^2.
-    # At stationarity: T1 = L1 e^{a1 phi} < 0, T2 = L2 e^{a2 phi} = -(a1/a2) T1 > 0, and p1 = (a1/a2) p2!
     T1 = L1 * mp.exp(a1 * phi_star)
     T2 = L2 * mp.exp(a2 * phi_star)
-    p1 = -mp.mpf(D_R) / (2 * R_star) - 2 * mp.pi * M1
-    p2 = -mp.mpf(D_R) / R_star
-    p1p = mp.mpf(D_R) / (2 * R_star**2)
-    p2p = mp.mpf(D_R) / (R_star**2)
+    p1 = -mp.mpf(D_nc) / (2 * R_star) - 2 * mp.pi * M1
+    p2 = -mp.mpf(D_nc) / R_star
+    p1p = mp.mpf(D_nc) / (2 * R_star**2)
+    p2p = mp.mpf(D_nc) / (R_star**2)
 
-    H_pp = a1**2 * T1 + a2**2 * T2  # = -a1(a2-a1) T1 > 0
-    H_pR = a1 * p1 * T1 + a2 * p2 * T2  # = a1 T1 (p1 - p2)
-    # L''/L = p' + p^2
+    H_pp = a1**2 * T1 + a2**2 * T2
+    H_pR = a1 * p1 * T1 + a2 * p2 * T2
     H_RR = (p1p + p1**2) * T1 + (p2p + p2**2) * T2
     det_H = H_pp * H_RR - H_pR**2
     tr_H = H_pp + H_RR
-    # Exact Schur complement S_RR = H_RR - H_pR^2 / H_pp!
-    # Check: d/dR [ V(phi_*(R), R) ] = 0, so d^2/dR^2 [ V(phi_*(R), R) ] = S_RR!
     S_RR = det_H / H_pp
     disc = mp.sqrt((H_pp - H_RR) ** 2 + 4 * H_pR**2)
     lam_lo = (tr_H - disc) / 2
     lam_hi = (tr_H + disc) / 2
 
-    # Note: Let's simplify S_RR symbolically in the main() function too!
-    # Now also compute exact Bessel K_{D_R/2}(2 pi M1 R) fixed point (replacing (M1/R)^{D/2} e^{-2pi M1 R} with 2 (M1/R)^{D/2} K_{D/2}(2pi M1 R)):
-    # d_R ln |L1_Bessel(R)| = -D_R / R - 2 pi M1 * K_{D/2 - 1}(x) / K_{D/2}(x)!
-    # Check identity: d/dx (x^{-nu} K_nu(x)) = -x^{-nu} K_{nu+1}(x) => d_R ln(R^{-nu} K_nu(x)) = -(2pi M1) K_{nu+1}(x)/K_nu(x)!
-    # Divide by d_R ln(R^{-D_R}) = -D_R / R:
-    #   (x / D_R) * K_{nu + 1}(x) / K_{nu}(x) = a1 / a2,  where nu = D_R / 2!
-    nu = mp.mpf(D_R) / 2
-    def bessel_eq(x):
-        return (x / D_R) * mp.besselk(nu + 1, x) / mp.besselk(nu, x) - ratio
-    # As x -> 0^+: K_{nu+1}(x)/K_nu(x) ~ 2*nu/x = D_R/x, so LHS -> 1 > ratio!
-    # Wait! CHECK THAT!!
-    # For x -> 0^+, (x/D_R) * (2 nu / x) = (x/D_R) * (D_R/x) = 1.0 > a1/a2!
-    # Wait: as x -> +inf, K_{nu+1}/K_nu -> 1, so LHS ~ x / D_R -> +inf!
-    # Check minimum of f(x) = (x/D_R) K_{nu+1}(x)/K_nu(x) on (0, inf)!
-    # Recall K_{nu+1}(x)/K_nu(x) = 2 nu / x + K_{nu-1}(x)/K_nu(x)!
-    # So (x/D_R) K_{nu+1}(x)/K_nu(x) = 1 + (x/D_R) K_{nu-1}(x)/K_nu(x) > 1 FOR ALL x > 0!!
-    # WHOA!! CHECK THAT SIGN!!
-    # With L1(R) = (M1/R)^{nu} K_nu(2 pi M1 R):
-    #   As R -> 0, K_nu(x) ~ x^{-nu}, so (1/R)^{nu} K_nu(x) ~ R^{-2 nu} = R^{-D_R}!!
-    #   Thus d_R ln|L1| = -D_R / R * (1 + (x/D_R) K_{nu-1}/K_nu) < -D_R / R!
-    #   So d_R ln|L1| / d_R ln|L2| = 1 + (x/D_R) K_{nu-1}(x)/K_nu(x) > 1 STRICTLY FOR ALL x > 0!!
-    #   WHEREAS a1 / a2 < 1 STRICTLY!!
-    #   WHOA!! WE JUST DISCOVERED AN AMAZING FACT:
-    #   For the EXACT Bessel K_{D/2}(2 pi M1 R) kernel (without taking the invalid x >> 1 asymptotic!),
-    #   the Banks-Zaks 2-loop stabilization equation d_R ln|L1|/d_R ln|L2| = a1/a2 < 1 HAS **ZERO** SOLUTIONS FOR ALL R > 0!!
-    min_bessel_ratio = min(1 + (xv / D_R) * mp.besselk(nu - 1, xv) / mp.besselk(nu, xv) for xv in [mp.mpf("0.01"), mp.mpf("0.1"), x_star, mp.mpf("1.0"), mp.mpf("5.0")])
+    # Exact Scherk-Schwarz Bessel kernel (arXiv:2412.01914v1 Eq. (2.18)):
+    #   L_1^{Bessel}(R) = -A_tilde * R^{-D_nc} * x^s * K_s(x),  s = (D_nc + nu_c)/2, x = 2 pi M1 R.
+    # Since d/dx [x^s K_s(x)] = -x^s K_{s-1}(x) (for any s > 0, x > 0):
+    #   d_R ln|L_1^{Bessel}(R)| = -D_nc/R - 2 pi M1 * K_{s-1}(x) / K_s(x)
+    #   d_R ln|L_1^{Bessel}(R)| / d_R ln|L_2(R)| = 1 + (x / D_nc) * K_{s-1}(x) / K_s(x) > 1 > a1/a2!
+    s_idx = mp.mpf(D_nc + nu_c) / 2
+    bessel_ratio_fn = lambda xv: 1 + (xv / D_nc) * mp.besselk(s_idx - 1, xv) / mp.besselk(s_idx, xv)
+    bessel_at_xstar = bessel_ratio_fn(x_star)
+    # Also compute exact/asymp magnitude ratio at x_star:
+    #   L_1^{Bessel}(R) / L_1^{asymp}(R) = sqrt(2 x / pi) * K_s(x) * e^x
+    exact_over_asymp = mp.sqrt(2 * x_star / mp.pi) * mp.besselk(s_idx, x_star) * mp.exp(x_star)
+    min_bessel_ratio = min(bessel_ratio_fn(xv) for xv in [mp.mpf("0.01"), mp.mpf("0.1"), x_star, mp.mpf("1.0"), mp.mpf("5.0")])
     assert min_bessel_ratio > 1
 
     return {
         "label": label,
         "alpha1": mp.nstr(a1, 15),
         "alpha2": mp.nstr(a2, 15),
-        "D_R": D_R,
+        "D_noncompact": D_nc,
+        "nu_c_circles": nu_c,
+        "bessel_index_s": f"{D_nc + nu_c}/2" if (D_nc + nu_c) % 2 else str((D_nc + nu_c) // 2),
         "alpha1_over_alpha2": mp.nstr(ratio, 20),
         "x_star_2pi_M1_R": mp.nstr(x_star, 25),
         "R_star_times_M1": mp.nstr(R_star, 25),
@@ -134,7 +114,8 @@ def analyze_bz_2loop(label: str, a1: mp.mpf, a2: mp.mpf, D_R: int, A: mp.mpf = m
         "eig_hi": mp.nstr(lam_hi, 20),
         "is_local_minimum": bool(lam_lo > 0),
         "is_saddle": bool(lam_lo < 0 and lam_hi > 0),
-        "exact_bessel_ratio_at_x_star": mp.nstr(1 + (x_star / D_R) * mp.besselk(nu - 1, x_star) / mp.besselk(nu, x_star), 20),
+        "exact_bessel_over_asymp_at_x_star": mp.nstr(exact_over_asymp, 20),
+        "exact_bessel_ratio_at_x_star": mp.nstr(bessel_at_xstar, 20),
         "exact_bessel_has_any_root": False,
     }
 
@@ -144,150 +125,163 @@ def main() -> int:
     ap.add_argument("--out", default="data/results_t5.json")
     args = ap.parse_args()
 
-    # 1. Exact SymPy proof of Banks-Zaks 2-loop equations & Schur complement S_RR!
-    phi, R, M1, D_R, a1, a2, A, B = sp.symbols("phi R M1 D_R a1 a2 A B", positive=True)
-    L1 = -A * (M1 / R) ** (D_R / 2) * sp.exp(-2 * sp.pi * M1 * R)
-    L2 = B / R**D_R
-    V = L1 * sp.exp(a1 * phi) + L2 * sp.exp(a2 * phi)
-    # Stationarity in phi: L2 e^{a2 phi} = -(a1/a2) L1 e^{a1 phi}
-    # Effective potential along phi_*(R): V_eff(R) = (1 - a1/a2) L1(R) * (-a1 L1(R) / (a2 L2(R)))^{a1/(a2-a1)}
-    # Let gamma = a2 / (a2 - a1) > 1. Then ln|V_eff(R)| = const + gamma * ln|L1(R)| - (gamma - 1) * ln|L2(R)|!
-    # Check: d/dR ln|V_eff(R)| = gamma * p1 - (gamma - 1) * p2 = 0 <=> p1 / p2 = (gamma - 1)/gamma = a1/a2!
-    # And notice V_eff(R) = -|V_eff(R)| < 0, so at a critical point of V_eff(R):
-    #   d^2 V_eff / dR^2 = -|V_eff| * d^2/dR^2 ln|V_eff(R)|!
-    # COMPUTE d^2/dR^2 ln|V_eff(R)|:
-    ln_abs_L1 = -D_R / 2 * sp.log(R) - 2 * sp.pi * M1 * R
-    ln_abs_L2 = -D_R * sp.log(R)
+    # 1. Exact SymPy proof of Banks-Zaks 2-loop asymptotic equations & Schur complement S_RR
+    #    (Here R^{-D/2} e^{-2 pi M1 R} IS the true large-R asymptotic of Eq. (2.18) for D noncompact + 1 circle!)
+    phi, R, M1, D_s, a1, a2, A, B = sp.symbols("phi R M1 D_s a1 a2 A B", positive=True)
+    ln_abs_L1 = -D_s / 2 * sp.log(R) - 2 * sp.pi * M1 * R
+    ln_abs_L2 = -D_s * sp.log(R)
     g = a2 / (a2 - a1)
     F_eff = g * ln_abs_L1 - (g - 1) * ln_abs_L2
     dF = sp.simplify(sp.diff(F_eff, R))
     d2F = sp.simplify(sp.diff(F_eff, R, 2))
-    # Solve dF = 0 for R:
     R_sol = sp.solve(dF, R)[0]
-    assert sp.simplify(R_sol - D_R * (2 * a1 - a2) / (4 * sp.pi * M1 * a2)) == 0
-    # Evaluate d2F at ANY R!
-    # F_eff = D_R * (g/2 - 1) * ln(R) - 2 pi M1 g R!
-    # WAIT A SECOND! CHECK g/2 - 1 = (a2 - 2(a2-a1))/(2(a2-a1)) = (2 a1 - a2)/(2(a2-a1)) > 0!
-    # Therefore d2F = -D_R * (2 a1 - a2) / (2 (a2 - a1) R^2) < 0 STRICTLY!
-    # Since V_eff(R) = -|V_eff(R)| < 0, d^2 V_eff / dR^2 = -|V_eff| * d2F > 0 STRICTLY!!
-    # So the asymptotic model IS a TRUE local minimum in (phi, R)!!
-    assert sp.simplify(d2F - (-D_R * (2 * a1 - a2) / (2 * (a2 - a1) * R**2))) == 0
+    assert sp.simplify(R_sol - D_s * (2 * a1 - a2) / (4 * sp.pi * M1 * a2)) == 0
+    assert sp.simplify(d2F - (-D_s * (2 * a1 - a2) / (2 * (a2 - a1) * R**2))) == 0
 
-    # Check exact R_* for all three frames:
-    bz_mixed = analyze_bz_2loop("2412_Eq1p5_10Dframe_DR4", mp.mpf("2.5"), mp.mpf("4.5"), 4)
-    bz_4d = analyze_bz_2loop("consistent_4D_frame_DR4", mp.mpf("4"), mp.mpf("6"), 4)
-    bz_10d = analyze_bz_2loop("consistent_10D_frame_DR10", mp.mpf("2.5"), mp.mpf("4.5"), 10)
-    assert bz_mixed["is_local_minimum"] and bz_4d["is_local_minimum"] and bz_10d["is_local_minimum"]
-    # Verify exact 1/(9 pi) in mixed frame, 1/(3 pi) in 4D frame, 5/(18 pi) in 10D frame
+    bz_mixed = analyze_bz_2loop("2412_Eq1p5_10Dframe_D4_nu1", mp.mpf("2.5"), mp.mpf("4.5"), 4, 1)
+    bz_4d = analyze_bz_2loop("consistent_4D_frame_D4_nu1", mp.mpf("4"), mp.mpf("6"), 4, 1)
+    bz_9d = analyze_bz_2loop("consistent_10D_heterotic_S1_D9_nu1", mp.mpf("2.5"), mp.mpf("4.5"), 9, 1)
+    bz_10d = analyze_bz_2loop("formal_10D_frame_D10_nu1", mp.mpf("2.5"), mp.mpf("4.5"), 10, 1)
+    assert bz_mixed["is_local_minimum"] and bz_4d["is_local_minimum"] and bz_9d["is_local_minimum"] and bz_10d["is_local_minimum"]
     assert abs(mp.mpf(bz_mixed["R_star_times_M1"]) - 1 / (9 * mp.pi)) < mp.mpf("1e-22")
     assert abs(mp.mpf(bz_4d["R_star_times_M1"]) - 1 / (3 * mp.pi)) < mp.mpf("1e-22")
+    assert abs(mp.mpf(bz_9d["R_star_times_M1"]) - 1 / (4 * mp.pi)) < mp.mpf("1e-22")
     assert abs(mp.mpf(bz_10d["R_star_times_M1"]) - 5 / (18 * mp.pi)) < mp.mpf("1e-22")
 
-    # Note: Verify the EXACT Bessel obstruction analytically!
-    # For any nu > 0, x > 0: K_{nu+1}(x) = K_{nu-1}(x) + (2 nu / x) K_nu(x),
-    # and K_{nu-1}(x) > 0, K_nu(x) > 0 strictly!
-    # Thus d_R ln|L1_Bessel(R)| / d_R ln|L2(R)| = 1 + (x/(2 nu)) K_{nu-1}(x)/K_nu(x) > 1 > a1/a2!
-    # Wait: what if we use a DIFFERENT power of R in L1(R), e.g., L1(R) = -A (M1 R)^{D/2} K_{D/2}(2 pi M1 R) (extra R^D factor from momentum/winding Poisson sum)?
-    # Let's check! If L1(R) = -A (M1/R)^{D/2} e^{-2pi M1 R}, remember from Schwinger:
-    # V_1(R) = int dt/t^{D/2+1} e^{-pi w^2 R^2 / t - pi M1^2 t} = 2 (M1 / (w R))^{D/2} K_{D/2}(2 pi w M1 R)!
-    # That's the EXACT power (M1/R)^{D/2} K_{D/2} in 2412.01914 Eq. (1.2)!
-    # And the TRUE asymptotic large-R factor is (M1/R)^{D/2} * sqrt(1/(M1 R)) e^{-2pi M1 R} = M1^{(D-1)/2} R^{-(D+1)/2} e^{-2pi M1 R}!
-    # Checking WITH that exact -(D+1)/2 power (instead of -D/2):
-    #   ((D+1)/(2R) + 2pi M1) / (D/R) = a1/a2 => 2pi M1 R_* = D*(a1/a2) - (D+1)/2.
-    # For D=4, a1/a2 = 5/9: 4*(5/9) - 5/2 = 20/9 - 2.5 = -5/18 < 0 (NO ROOT!!).
-    # For D=4, a1/a2 = 2/3: 4*(2/3) - 5/2 = 8/3 - 5/2 = +1/6 > 0 (tiny x_* = 1/6 = 0.1667 << 1!).
-    # For D=10, a1/a2 = 5/9: 10*(5/9) - 11/2 = 50/9 - 5.5 = +1/18 > 0 (tiny x_* = 0.0556 << 1!).
-    # OH WHAT A SHARP RESULT! Also check the D=1..10 exact x_* table with the true (D+1)/2 power!
-    true_asymp_mixed_d4 = mp.mpf(4) * (mp.mpf(5) / 9) - mp.mpf(5) / 2  # -5/18 < 0!
-    true_asymp_4d = mp.mpf(4) * (mp.mpf(2) / 3) - mp.mpf(5) / 2  # +1/6
-    true_asymp_10d = mp.mpf(10) * (mp.mpf(5) / 9) - mp.mpf(11) / 2  # +1/18
-    assert true_asymp_mixed_d4 < 0
+    # 2. Exact Scherk-Schwarz Bessel kernel (s = (D+1)/2 for D noncompact + 1 circle):
+    #    Verify symbolically that:
+    #      (a) d/dx [x^s K_s(x)] = -x^s K_{s-1}(x) for general s > 0, x > 0
+    #      (b) D=4, nu_c=1 (s=5/2): x^{5/2} K_{5/2}(x) = sqrt(pi/2) e^{-x} (x^2 + 3x + 3)
+    #          and d/dx [x^{5/2} K_{5/2}(x)] = -x^{5/2} K_{3/2}(x) = -sqrt(pi/2) e^{-x} (x^2 + x)
+    #      (c) Asymptotic matching: R^{-D} * (A sqrt(2/pi) (2 pi)^{-D/2}) * x^{(D+1)/2} K_{(D+1)/2}(x)
+    #          -> A (M_1 / R)^{D/2} e^{-2 pi M_1 R} (exact match to Eq. (1.2) & (2.19)!)
+    #      (d) Exact 2-loop Bessel ratio: d_R ln|L_1^{Bessel}| / d_R ln|L_2|
+    #          = 1 + (x / D) * K_{(D-1)/2}(x) / K_{(D+1)/2}(x) > 1 > a1/a2 for all x > 0;
+    #          in D=4, nu_c=1 (s=5/2), equals 1 + x^2 (x + 1) / (4 (x^2 + 3x + 3)) > 1!
+    #      (e) Exact 3-loop (and higher-loop R^{-D} massless-Casimir) dS no-go:
+    #          V(phi, R) = R^{-D} [ A_tilde * x^s K_s(x) e^{a1 phi} - B e^{a2 phi} + C e^{a3 phi} ]
+    #          d_R V = -(D/R) V - (2 pi M_1 / R^D) * A_tilde * e^{a1 phi} * x^s K_{s-1}(x) < 0
+    #          strictly for all x > 0 whenever V >= 0 and A > 0 (necessary by Theorem 1 for dS phi-min).
+    x_s, s_sym, At_s, B_s, C_s = sp.symbols("x_s s_sym At_s B_s C_s", positive=True)
 
-    # 2. Exact Bessel three-loop (and general n-loop massless-Casimir) dS no-go theorem!
-    #    Revision 1 withdraws the prior asymptotic-ansatz 3-loop claim (which applied
-    #    L_1 = A R^{-2} e^{-2 pi M_1 R} at x = 2 pi M_1 R < 2, where x^2 e^{-x} spuriously
-    #    increases on (0, 2) and peaks at x = 2).
-    x_s, nu_s, At_s, B_s, C_s, a3_s = sp.symbols("x_s nu_s At_s B_s C_s a3_s", positive=True)
-    # 2a. Exact SymPy proof: d/dx [x^2 K_2(x)] = -x^2 K_1(x)
-    dk2_res = sp.simplify(sp.diff(x_s**2 * sp.besselk(2, x_s), x_s) + x_s**2 * sp.besselk(1, x_s))
-    assert dk2_res == 0, f"Expected 0, got {dk2_res}"
-    # 2b. General nu > 0 using Bessel recurrence K_{nu+1}(x) = K_{nu-1}(x) + (2*nu/x)*K_nu(x)
-    dknu_raw = sp.diff(x_s**nu_s * sp.besselk(nu_s, x_s), x_s)
-    dknu_sub = dknu_raw.subs(
-        sp.besselk(nu_s + 1, x_s),
-        sp.besselk(nu_s - 1, x_s) + (2 * nu_s / x_s) * sp.besselk(nu_s, x_s),
+    # 2a. General s > 0 recurrence identity
+    dks_raw = sp.diff(x_s**s_sym * sp.besselk(s_sym, x_s), x_s)
+    dks_sub = dks_raw.subs(
+        sp.besselk(s_sym + 1, x_s),
+        sp.besselk(s_sym - 1, x_s) + (2 * s_sym / x_s) * sp.besselk(s_sym, x_s),
     )
-    assert sp.simplify(dknu_sub + x_s**nu_s * sp.besselk(nu_s - 1, x_s)) == 0
-    # 2c. Verify R^4 L_1^{Bessel}(R) = (A / (2 pi^2)) x^2 K_2(x) for D_R = 4, nu = 2
-    L1_bes_4d = 2 * A * (M1 / R) ** 2 * sp.besselk(2, 2 * sp.pi * M1 * R)
-    assert sp.simplify(R**4 * L1_bes_4d - (A / (2 * sp.pi**2)) * (2 * sp.pi * M1 * R) ** 2 * sp.besselk(2, 2 * sp.pi * M1 * R)) == 0
-    # 2d. Exact derivative identity for 3-loop (and any n-loop with R^{-4} higher-loop Casimir terms):
-    #     V(phi, R) = R^{-4} [ At * x^2 K_2(x) e^{4 phi} - B e^{6 phi} + C e^{8 phi} ], x = 2 pi M1 R
+    assert sp.simplify(dks_sub + x_s**s_sym * sp.besselk(s_sym - 1, x_s)) == 0
+
+    # 2b. D=4, nu_c=1 (s=5/2) elementary forms
+    s52 = sp.Rational(5, 2)
+    s32 = sp.Rational(3, 2)
+    x52K52_sym = sp.expand_func(x_s**s52 * sp.besselk(s52, x_s))
+    x52K32_sym = sp.expand_func(x_s**s52 * sp.besselk(s32, x_s))
+    k52_closed = sp.sqrt(sp.pi / 2) * sp.exp(-x_s) * (x_s**2 + 3 * x_s + 3)
+    k32_closed = sp.sqrt(sp.pi / 2) * sp.exp(-x_s) * (x_s**2 + x_s)
+    assert sp.simplify(x52K52_sym - k52_closed) == 0
+    assert sp.simplify(x52K32_sym - k32_closed) == 0
+    assert sp.simplify(sp.diff(k52_closed, x_s) + k32_closed) == 0
+    assert sp.simplify(
+        (sp.diff(x_s**s52 * sp.besselk(s52, x_s), x_s) + x_s**s52 * sp.besselk(s32, x_s))
+        .subs(sp.besselk(sp.Rational(7, 2), x_s), sp.besselk(s32, x_s) + (5 / x_s) * sp.besselk(s52, x_s))
+    ) == 0
+
+    # 2c. Exact normalization for D=4, nu_c=1:
+    #     L_1^{Bessel}(R) = A * sqrt(2/pi) / (4 pi^2 R^4) * x^{5/2} K_{5/2}(x)
+    #                     = 2 A (M1/R)^2 sqrt(M1 R) K_{5/2}(2 pi M1 R)
+    #                     = (A / (4 pi^2 R^4)) e^{-x} (x^2 + 3x + 3) -> A (M1/R)^2 e^{-x} (x >> 1)
     x_of_R = 2 * sp.pi * M1 * R
-    V3_bes_sym = R ** (-4) * (At_s * x_of_R**2 * sp.besselk(2, x_of_R) * sp.exp(4 * phi) - B_s * sp.exp(6 * phi) + C_s * sp.exp(8 * phi))
-    dR_V3_expected = -(4 / R) * V3_bes_sym - (2 * sp.pi * M1 / R**4) * At_s * sp.exp(4 * phi) * x_of_R**2 * sp.besselk(1, x_of_R)
-    assert sp.simplify(sp.diff(V3_bes_sym, R) - dR_V3_expected) == 0
-    # 2e. Contrast with withdrawn asymptotic ansatz: d/dx [x^2 e^{-x}] = x(2 - x) e^{-x} > 0 on (0, 2)!
-    asymp_kernel = x_s**2 * sp.exp(-x_s)
-    d_asymp = sp.simplify(sp.diff(asymp_kernel, x_s))
-    assert sp.simplify(d_asymp - x_s * (2 - x_s) * sp.exp(-x_s)) == 0
-    # Verify Theorem 1 sign necessity: for V(y) = y^p (c1 + c2 y + c3 y^2) with c1 <= 0, no local dS min in phi exists
-    # (Proof: if c3 <= 0, V(y) -> -inf as y -> inf and any local min has c1 < 0, c2 > 0, c3 < 0, where V(y_-) < V(0^+) <= 0;
-    #  if c3 > 0, V'(y) = y^{p-1}[p c1 + (p+1) c2 y + (p+2) c3 y^2] has at most one positive root y_min, with V(y_min) < V(0^+) <= 0.)
-    # Verify numerically on the exact 80-dps monotonicity grid for x^2 K_2(x) (nu=2) and x^5 K_5(x) (nu=5)!
+    L1_bes_4d = A * sp.sqrt(2 / sp.pi) / (4 * sp.pi**2 * R**4) * (x_of_R**s52) * sp.besselk(s52, x_of_R)
+    L1_bes_4d_equiv = 2 * A * (M1 / R) ** 2 * sp.sqrt(M1 * R) * sp.besselk(s52, x_of_R)
+    L1_bes_4d_elem = A / (4 * sp.pi**2 * R**4) * sp.exp(-x_of_R) * (x_of_R**2 + 3 * x_of_R + 3)
+    assert sp.simplify(sp.expand_func(L1_bes_4d) - L1_bes_4d_elem) == 0
+    assert sp.simplify(sp.expand_func(L1_bes_4d_equiv) - L1_bes_4d_elem) == 0
+    # Verify exact large-x leading term matches A (M1/R)^2 e^{-2 pi M1 R}:
+    lead_ratio = sp.limit(L1_bes_4d_elem / (A * (M1 / R) ** 2 * sp.exp(-x_of_R)), R, sp.oo)
+    assert lead_ratio == 1
+    # Verify exact massless limit x -> 0^+: R^4 L_1^{Bessel}(R) -> 3 A / (4 pi^2)
+    assert sp.limit(R**4 * L1_bes_4d_elem, R, 0, "+") == 3 * A / (4 * sp.pi**2)
+
+    # 2d. Exact D=4, nu_c=1 two-loop Bessel ratio = 1 + x^2 (x + 1) / (4 (x^2 + 3x + 3))
+    ratio_4d_sym = 1 + (x_s / 4) * (k32_closed / k52_closed)
+    assert sp.simplify(ratio_4d_sym - (1 + x_s**2 * (x_s + 1) / (4 * (x_s**2 + 3 * x_s + 3)))) == 0
+    # Large-x expansion is 1/2 + x/4 + O(1/x):
+    assert sp.simplify(sp.series(ratio_4d_sym, x_s, sp.oo, 1).removeO() - (x_s / 4 + sp.Rational(1, 2))) == 0
+
+    # 2e. Exact derivative identity for 3-loop (and any n-loop with R^{-4} higher-loop Casimir terms) at s=5/2:
+    V3_bes_sym = R ** (-4) * (At_s * x_of_R**s52 * sp.besselk(s52, x_of_R) * sp.exp(4 * phi) - B_s * sp.exp(6 * phi) + C_s * sp.exp(8 * phi))
+    dR_V3_expected = -(4 / R) * V3_bes_sym - (2 * sp.pi * M1 / R**4) * At_s * sp.exp(4 * phi) * x_of_R**s52 * sp.besselk(s32, x_of_R)
+    assert sp.simplify(
+        (sp.diff(V3_bes_sym, R) - dR_V3_expected)
+        .subs(sp.besselk(sp.Rational(7, 2), x_of_R), sp.besselk(s32, x_of_R) + (5 / x_of_R) * sp.besselk(s52, x_of_R))
+    ) == 0
+
+    # Contrast with withdrawn Rev 0 asymptotic ansatz: d/dx [x^2 e^{-x}] = x (2 - x) e^{-x} > 0 on (0, 2)
+    assert sp.simplify(sp.diff(x_s**2 * sp.exp(-x_s), x_s) - x_s * (2 - x_s) * sp.exp(-x_s)) == 0
+
+    # 3. 80-dps monotonicity grid for s = 5/2 (D=4, nu_c=1), s = 5 (D=9, nu_c=1), s = 11/2 (D=10, nu_c=1)
     x_grid = [
         mp.mpf("0.001"), mp.mpf("0.01"), mp.mpf("0.05"), mp.mpf("0.1"),
         mp.mpf(2) / 9, mp.mpf("0.5"), mp.mpf("1.0"), mp.mpf(4) / 3,
         mp.mpf("1.5"), mp.mpf("1.75"), mp.mpf("2.0"), mp.mpf("2.5"),
         mp.mpf("3.0"), mp.mpf("5.0"), mp.mpf("10.0"), mp.mpf("20.0"),
     ]
-    def g_bessel(nu_val, xv):
-        return (xv**nu_val) * mp.besselk(nu_val, xv)
-    def dg_bessel_exact(nu_val, xv):
-        return -(xv**nu_val) * mp.besselk(nu_val - 1, xv)
+    def g_bessel(s_val, xv):
+        return (xv**s_val) * mp.besselk(s_val, xv)
+    def dg_bessel_exact(s_val, xv):
+        return -(xv**s_val) * mp.besselk(s_val - 1, xv)
+
+    lim_52_exact = 3 * mp.sqrt(mp.pi / 2)
+    lim_52_0 = g_bessel(mp.mpf("2.5"), mp.mpf("1e-6"))
+    assert abs(lim_52_0 - lim_52_exact) / lim_52_exact < mp.mpf("1e-10") and lim_52_0 < lim_52_exact
 
     h_fd = mp.mpf("1e-22")
     mono_rows = []
-    prev_k2 = None
-    prev_k5 = None
-    max_dk2_fd_err = mp.mpf(0)
-    # Limit as x -> 0^+: x^2 K_2(x) -> 2^-
-    lim_0 = g_bessel(2, mp.mpf("1e-6"))
-    assert abs(lim_0 - 2) < mp.mpf("1e-10") and lim_0 < 2
+    prev_52 = prev_5 = prev_112 = None
+    max_d52_fd_err = mp.mpf(0)
+    max_d52_elem_err = mp.mpf(0)
     for xv in x_grid:
-        val2 = g_bessel(2, xv)
-        dval2_ex = dg_bessel_exact(2, xv)
-        dval2_fd = (g_bessel(2, xv + h_fd) - g_bessel(2, xv - h_fd)) / (2 * h_fd)
-        fd_err = abs(dval2_fd - dval2_ex) / abs(dval2_ex)
-        if fd_err > max_dk2_fd_err:
-            max_dk2_fd_err = fd_err
-        val5 = g_bessel(5, xv)
-        dval5_ex = dg_bessel_exact(5, xv)
-        assert 0 < val2 < 2 and dval2_ex < 0
-        assert dval5_ex < 0
-        if prev_k2 is not None:
-            assert val2 < prev_k2, f"x^2 K_2(x) not strictly decreasing at x={xv}"
-            assert val5 < prev_k5, f"x^5 K_5(x) not strictly decreasing at x={xv}"
-        prev_k2 = val2
-        prev_k5 = val5
-        asymp_v = xv**2 * mp.exp(-xv)
-        asymp_dv = xv * (2 - xv) * mp.exp(-xv)
+        v52 = g_bessel(mp.mpf("2.5"), xv)
+        dv52_ex = dg_bessel_exact(mp.mpf("2.5"), xv)
+        dv52_fd = (g_bessel(mp.mpf("2.5"), xv + h_fd) - g_bessel(mp.mpf("2.5"), xv - h_fd)) / (2 * h_fd)
+        v52_elem = mp.sqrt(mp.pi / 2) * mp.exp(-xv) * (xv**2 + 3 * xv + 3)
+        fd_err = abs(dv52_fd - dv52_ex) / abs(dv52_ex)
+        elem_err = abs(v52 - v52_elem) / v52_elem
+        max_d52_fd_err = max(max_d52_fd_err, fd_err)
+        max_d52_elem_err = max(max_d52_elem_err, elem_err)
+
+        v5 = g_bessel(mp.mpf("5"), xv)
+        dv5_ex = dg_bessel_exact(mp.mpf("5"), xv)
+        v112 = g_bessel(mp.mpf("5.5"), xv)
+        dv112_ex = dg_bessel_exact(mp.mpf("5.5"), xv)
+
+        assert 0 < v52 < lim_52_exact and dv52_ex < 0
+        assert dv5_ex < 0 and dv112_ex < 0
+        if prev_52 is not None:
+            assert v52 < prev_52 and v5 < prev_5 and v112 < prev_112
+        prev_52, prev_5, prev_112 = v52, v5, v112
+
         mono_rows.append({
             "x": mp.nstr(xv, 12),
-            "x2_K2": mp.nstr(val2, 22),
-            "d_dx_x2_K2": mp.nstr(dval2_ex, 22),
-            "x2_exp_minus_x_withdrawn": mp.nstr(asymp_v, 18),
-            "d_dx_x2_exp_minus_x_withdrawn": mp.nstr(asymp_dv, 18),
+            "x52_K52": mp.nstr(v52, 22),
+            "d_dx_x52_K52": mp.nstr(dv52_ex, 22),
+            "x5_K5": mp.nstr(v5, 22),
+            "x2_exp_minus_x_withdrawn": mp.nstr(xv**2 * mp.exp(-xv), 18),
+            "d_dx_x2_exp_minus_x_withdrawn": mp.nstr(xv * (2 - xv) * mp.exp(-xv), 18),
         })
-    assert max_dk2_fd_err < mp.mpf("1e-35"), f"FD mismatch {max_dk2_fd_err}"
+    assert max_d52_fd_err < mp.mpf("1e-35")
+    assert max_d52_elem_err < mp.mpf("1e-70")
 
-    # Verify d_R V < 0 strictly at sampled dS phi-minima (A=1, C=1e4, M1=1, xi(R)=0.94 -> V > 0, d_phi V = 0, d_phi^2 V > 0)
+    # 4. Sampled xi = 0.94 dS phi-minima with exact D=4, nu_c=1 (s=5/2) kernel (A=1, C=1e4, M1=1)
     A3, C3, M1_3 = mp.mpf(1), mp.mpf("1e4"), mp.mpf(1)
+    At_3 = A3 * mp.sqrt(2 / mp.pi) / (4 * mp.pi**2)
     xi_3 = mp.mpf("0.94")
     u_3 = (3 * mp.sqrt(xi_3) + mp.sqrt(9 * xi_3 - 8)) / 4
-    def V3_bessel(ph, Rv):
+
+    def V3_bessel_s52(ph, Rv):
         xv = 2 * mp.pi * M1_3 * Rv
-        L1v = 2 * A3 * (M1_3 / Rv) ** 2 * mp.besselk(2, xv)
+        L1v = At_3 * (Rv ** (-4)) * (xv ** mp.mpf("2.5")) * mp.besselk(mp.mpf("2.5"), xv)
         L2v = -B3_loc * Rv ** (-4)
         L3v = C3 * Rv ** (-4)
         return L1v * mp.exp(4 * ph) + L2v * mp.exp(6 * ph) + L3v * mp.exp(8 * ph)
@@ -295,16 +289,15 @@ def main() -> int:
     dR_samples = []
     for x_samp in [mp.mpf("0.5"), mp.mpf("1.0"), mp.mpf("1.5"), mp.mpf("1.75"), mp.mpf("2.0"), mp.mpf("3.0")]:
         R_s = x_samp / (2 * mp.pi * M1_3)
-        L1_s = 2 * A3 * (M1_3 / R_s) ** 2 * mp.besselk(2, x_samp)
+        L1_s = At_3 * (R_s ** (-4)) * (x_samp ** mp.mpf("2.5")) * mp.besselk(mp.mpf("2.5"), x_samp)
         B3_loc = 2 * (R_s**4) * mp.sqrt(xi_3 * L1_s * C3 / (R_s**4))
         y_s = u_3 * mp.sqrt(L1_s / (C3 / R_s**4))
         ph_s = mp.log(y_s) / 2
-        V_s = V3_bessel(ph_s, R_s)
-        dVp = (V3_bessel(ph_s + h_fd, R_s) - V3_bessel(ph_s - h_fd, R_s)) / (2 * h_fd)
-        Hpp = (V3_bessel(ph_s + h_fd, R_s) - 2 * V_s + V3_bessel(ph_s - h_fd, R_s)) / (h_fd**2)
-        dVR_fd = (V3_bessel(ph_s, R_s + h_fd) - V3_bessel(ph_s, R_s - h_fd)) / (2 * h_fd)
-        At_3 = A3 / (2 * mp.pi**2)
-        dVR_ex = -(4 / R_s) * V_s - (2 * mp.pi * M1_3 / R_s**4) * At_3 * mp.exp(4 * ph_s) * (x_samp**2) * mp.besselk(1, x_samp)
+        V_s = V3_bessel_s52(ph_s, R_s)
+        dVp = (V3_bessel_s52(ph_s + h_fd, R_s) - V3_bessel_s52(ph_s - h_fd, R_s)) / (2 * h_fd)
+        Hpp = (V3_bessel_s52(ph_s + h_fd, R_s) - 2 * V_s + V3_bessel_s52(ph_s - h_fd, R_s)) / (h_fd**2)
+        dVR_fd = (V3_bessel_s52(ph_s, R_s + h_fd) - V3_bessel_s52(ph_s, R_s - h_fd)) / (2 * h_fd)
+        dVR_ex = -(4 / R_s) * V_s - (2 * mp.pi * M1_3 / R_s**4) * At_3 * mp.exp(4 * ph_s) * (x_samp ** mp.mpf("2.5")) * mp.besselk(mp.mpf("1.5"), x_samp)
         assert V_s > 0 and Hpp > 0 and abs(dVp) < mp.mpf("1e-40")
         assert dVR_ex < 0 and abs(dVR_fd - dVR_ex) / abs(dVR_ex) < mp.mpf("1e-35")
         dR_samples.append({
@@ -318,52 +311,67 @@ def main() -> int:
             "dV_dR_strictly_negative": bool(dVR_ex < 0),
         })
 
-    # Extract key scalars for C++17 cross-check and tamper suite
-    x2K2_0p5 = g_bessel(2, mp.mpf("0.5"))
-    x2K2_1p5 = g_bessel(2, mp.mpf("1.5"))
-    x2K2_2p0 = g_bessel(2, mp.mpf("2.0"))
-    dx2K2_1p5 = dg_bessel_exact(2, mp.mpf("1.5"))
-    dx2K2_2p0 = dg_bessel_exact(2, mp.mpf("2.0"))
+    x52K52_0p5 = g_bessel(mp.mpf("2.5"), mp.mpf("0.5"))
+    x52K52_1p5 = g_bessel(mp.mpf("2.5"), mp.mpf("1.5"))
+    x52K52_2p0 = g_bessel(mp.mpf("2.5"), mp.mpf("2.0"))
+    dx52K52_1p5 = dg_bessel_exact(mp.mpf("2.5"), mp.mpf("1.5"))
+    dx52K52_2p0 = dg_bessel_exact(mp.mpf("2.5"), mp.mpf("2.0"))
     samp_1p5 = next(r for r in dR_samples if r["x_2piM1R"] == "1.5")
 
     result = {
-        "schema": "pc2349-t5/2",
+        "schema": "pc2349-t5/3",
         "dps": 80,
+        "setup": "D noncompact dimensions + nu_c = 1 Scherk-Schwarz circle (s = (D+1)/2; arXiv:2412.01914v1 Eqs. (2.15)-(2.19)). Index s = D/2 applies instead when D_tot = D includes the circle (D - 1 noncompact + 1 circle).",
         "sympy_checks": {
-            "R_star_formula": "D_R * (2 * alpha_1 - alpha_2) / (4 * pi * M_1 * alpha_2)",
+            "R_star_formula": "D * (2 * alpha_1 - alpha_2) / (4 * pi * M_1 * alpha_2)",
             "d2_ln_abs_Veff_negative_always": True,
             "hence_2loop_AdS_is_true_local_min_in_phi_R": True,
-            "exact_bessel_no_root_identity": "1 + (x / (2*nu)) * K_{nu-1}(x) / K_nu(x) > 1 > alpha_1 / alpha_2",
-            "exact_bessel_x2K2_derivative_formula": "d/dx [x^2 K_2(x)] = -x^2 K_1(x)",
-            "exact_bessel_x2K2_strictly_decreasing": True,
-            "exact_bessel_xnuKnu_derivative_formula": "d/dx [x^nu K_nu(x)] = -x^nu K_{nu-1}(x)",
-            "exact_bessel_three_loop_dVdR_identity": "d_R V = -(D_R/R) V - (2*pi*M_1 / R^{D_R}) * (2*A/(2*pi)^{D_R/2}) * exp(alpha_1*phi) * x^{D_R/2} K_{D_R/2 - 1}(x)",
+            "exact_bessel_no_root_identity": "1 + (x / D) * K_{(D-1)/2}(x) / K_{(D+1)/2}(x) > 1 > alpha_1 / alpha_2",
+            "exact_bessel_D4_nu1_ratio_formula": "1 + x^2*(x + 1) / (4*(x^2 + 3*x + 3))",
+            "exact_bessel_x52K52_elementary_formula": "sqrt(pi/2) * exp(-x) * (x^2 + 3*x + 3)",
+            "exact_bessel_x52K52_derivative_formula": "d/dx [x^(5/2) K_(5/2)(x)] = -x^(5/2) K_(3/2)(x) = -sqrt(pi/2) * exp(-x) * (x^2 + x)",
+            "exact_bessel_x52K52_strictly_decreasing": True,
+            "exact_bessel_xsKs_derivative_formula": "d/dx [x^s K_s(x)] = -x^s K_{s-1}(x) (s = (D+nu_c)/2 > 0)",
+            "exact_bessel_three_loop_dVdR_identity": "d_R V = -(D/R) V - (2*pi*M_1 / R^D) * A_tilde * exp(alpha_1*phi) * x^s K_{s-1}(x)",
             "exact_bessel_three_loop_dS_no_stationary_point": True,
             "three_loop_asymptotic_ansatz_withdrawn": True,
+            "asymptotic_power_Dplus1_over_2_withdrawn": True,
+        },
+        "withdrawn_revision1_claims": {
+            "withdrawn_asymptotic_power": "R^{-(D+1)/2} exp(-2 pi M_1 R)",
+            "withdrawn_mixed_root": "2 pi M_1 R_* = -5/18",
+            "reason": (
+                "Revision 2 withdraws the erroneous Rev 0/1 claims that the true large-R asymptotic power for "
+                "D noncompact dimensions plus one circle is R^{-(D+1)/2} e^{-x} and that the mixed-frame root "
+                "shifts to -5/18. Per arXiv:2412.01914v1 Eqs. (2.15)-(2.19), the circle volume factor yields "
+                "Schwinger index s = (D+1)/2, so L_1^{Bessel}(R) proportional to R^{-D} x^{(D+1)/2} K_{(D+1)/2}(x) "
+                "has large-R asymptotic R^{-D/2} e^{-x} (matching Eq. (1.2) and keeping 2 pi M_1 R_* = 2/9 > 0). "
+                "The two-loop root disappears because the exact ratio 1 + (x/D) K_{(D-1)/2}(x)/K_{(D+1)/2}(x) > 1 "
+                "for all x > 0."
+            ),
         },
         "two_loop_frame_comparison": {
             "mixed_10D_frame_DR4_2412": bz_mixed,
             "consistent_4D_frame_DR4": bz_4d,
-            "consistent_10D_frame_DR10": bz_10d,
-        },
-        "true_asymp_power_check": {
-            "mixed_10D_DR4_2piM1R": mp.nstr(true_asymp_mixed_d4, 20),
-            "consistent_4D_DR4_2piM1R": mp.nstr(true_asymp_4d, 20),
-            "consistent_10D_DR10_2piM1R": mp.nstr(true_asymp_10d, 20),
+            "consistent_10D_heterotic_S1_DR9": bz_9d,
+            "formal_10D_frame_DR10": bz_10d,
         },
         "exact_bessel_three_loop_dS_nogo": {
-            "withdrawal_note": (
-                "Revision 1 withdraws the prior asymptotic-ansatz 3-loop result (which used "
-                "L_1 = A R^{-2} e^{-2 pi M_1 R} at x = 2 pi M_1 R < 2, where R^4 L_1^{asymp} ~ x^2 e^{-x} "
-                "spuriously increases on (0, 2) and peaks at x = 2). With the exact Schwinger/Bessel kernel "
-                "R^4 L_1^{Bessel} = (A/(2 pi^2)) x^2 K_2(x), d/dx [x^2 K_2(x)] = -x^2 K_1(x) < 0 strictly for all x > 0. "
-                "For A > 0 (necessary by Theorem 1 for any 3-term dS local minimum in phi), d_R V < 0 strictly "
-                "everywhere with V >= 0 and R > 0, so no three-loop (or higher-loop R^{-D_R} Casimir) de Sitter or "
-                "Minkowski stationary point exists."
+            "note": (
+                "For D noncompact dimensions + 1 Scherk-Schwarz circle (s = (D+1)/2, x = 2 pi M_1 R), "
+                "R^4 L_1^{Bessel} = (A/(4 pi^2)) sqrt(2/pi) x^{5/2} K_{5/2}(x) = (A/(4 pi^2)) e^{-x}(x^2 + 3x + 3) "
+                "in D = 4, with d/dx[x^{5/2} K_{5/2}(x)] = -x^{5/2} K_{3/2}(x) < 0 strictly for all x > 0. "
+                "More generally, d/dx[x^s K_s(x)] = -x^s K_{s-1}(x) < 0 for every s > 0 (covering both s = (D+nu_c)/2 "
+                "and s = D_tot/2). Since Theorem 1 requires A > 0 for any 3-term dS phi-minimum, d_R V < 0 strictly "
+                "whenever V >= 0 and R > 0: no three-loop (or higher-loop R^{-D} massless Casimir) dS or Minkowski "
+                "stationary point exists. (Rev 1's withdrawal of the Rev 0 asymptotic ansatz L_1 = A R^{-2} e^{-x} "
+                "at x < 2 stands.)"
             ),
-            "lim_x_to_0_x2K2": "2",
-            "x2K2_at_1e_minus_6": mp.nstr(lim_0, 20),
-            "max_dk2_rel_fd_err": mp.nstr(max_dk2_fd_err, 12),
+            "bessel_index_s_D4_nu1": "5/2",
+            "lim_x_to_0_x52K52": mp.nstr(lim_52_exact, 25),
+            "x52K52_at_1e_minus_6": mp.nstr(lim_52_0, 22),
+            "max_d52_rel_fd_err": mp.nstr(max_d52_fd_err, 12),
+            "max_d52_elem_rel_err": mp.nstr(max_d52_elem_err, 12),
             "withdrawn_asymptotic_kernel_peak_x": "2",
             "monotonicity_grid": mono_rows,
             "dVdR_at_phi_min_xi_0p94_samples": dR_samples,
@@ -374,14 +382,17 @@ def main() -> int:
             "mixed_gs_coeff": bz_mixed["gs_coeff_A1_B1"],
             "mixed_Lambda_coeff": bz_mixed["Lambda_coeff_A1_B1"],
             "mixed_det_H": bz_mixed["det_H"],
+            "mixed_bessel_s52_ratio_at_x_star": bz_mixed["exact_bessel_ratio_at_x_star"],
+            "mixed_bessel_s52_over_asymp_at_x_star": bz_mixed["exact_bessel_over_asymp_at_x_star"],
             "frame4d_R_star": bz_4d["R_star_times_M1"],
-            "x2K2_at_0p5": mp.nstr(x2K2_0p5, 25),
-            "x2K2_at_1p5": mp.nstr(x2K2_1p5, 25),
-            "x2K2_at_2p0": mp.nstr(x2K2_2p0, 25),
-            "d_x2K2_at_1p5": mp.nstr(dx2K2_1p5, 25),
-            "d_x2K2_at_2p0": mp.nstr(dx2K2_2p0, 25),
-            "bessel_3L_V_at_1p5_xi0p94": samp_1p5["V_at_phi_min"],
-            "bessel_3L_dVdR_at_1p5_xi0p94": samp_1p5["dV_dR_exact"],
+            "frame9d_R_star": bz_9d["R_star_times_M1"],
+            "x52K52_at_0p5": mp.nstr(x52K52_0p5, 25),
+            "x52K52_at_1p5": mp.nstr(x52K52_1p5, 25),
+            "x52K52_at_2p0": mp.nstr(x52K52_2p0, 25),
+            "d_x52K52_at_1p5": mp.nstr(dx52K52_1p5, 25),
+            "d_x52K52_at_2p0": mp.nstr(dx52K52_2p0, 25),
+            "bessel_3L_s52_V_at_1p5_xi0p94": samp_1p5["V_at_phi_min"],
+            "bessel_3L_s52_dVdR_at_1p5_xi0p94": samp_1p5["dV_dR_exact"],
         },
         "assertions_passed": True,
     }
@@ -389,7 +400,12 @@ def main() -> int:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(f"T5_OK: mixed gs={bz_mixed['gs_coeff_A1_B1'][:8]} Lam={bz_mixed['Lambda_coeff_A1_B1'][:9]} min={bz_mixed['is_local_minimum']}, exact_Bessel_3L_dS_nogo=True d_x2K2(1.5)={mp.nstr(dx2K2_1p5,7)} dVdR(1.5)={samp_1p5['dV_dR_exact'][:10]}")
+    print(
+        f"T5_OK: mixed gs={bz_mixed['gs_coeff_A1_B1'][:8]} Lam={bz_mixed['Lambda_coeff_A1_B1'][:9]} "
+        f"s52_ratio={bz_mixed['exact_bessel_ratio_at_x_star'][:9]} "
+        f"exact_Bessel_s52_3L_dS_nogo=True d_x52K52(1.5)={mp.nstr(dx52K52_1p5,7)} "
+        f"dVdR(1.5)={samp_1p5['dV_dR_exact'][:10]}"
+    )
     return 0
 
 

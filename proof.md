@@ -97,7 +97,15 @@ SymPy proves exact closed forms $I_{0,0}^1 = -1/2$, $I_{0,0}^2 = \frac{1}{2}(1 -
 
 2. **Model C BPS tachyon-free corridor.** From `Eq. (6.16)`, $M_{\mathrm{BPS}}^2 = \frac{1}{2}(T_2 + T_2^{-1})\bigl(U_2 + \frac{1}{4U_2} - |U_2 - \frac{1}{4U_2}|\bigr) - 1 \ge 0$ is equivalent to $(T_2 + T_2^{-1})^{-1} \le U_2 \le \frac{1}{4}(T_2 + T_2^{-1})$. At $T_2 = 1$, this collapses to the isolated point $U_2 = 1/2$.
 
-3. **Scherk–Schwarz Schwinger/Bessel identity.** Direct quadrature confirms $\int_0^\infty u^{-D/2-1} e^{-\pi R^2/u - \pi M_1^2 u}\,du = 2(M_1/R)^{D/2} K_{D/2}(2\pi M_1 R)$ to $< 10^{-35}$ and the massless Casimir sum $\frac{2\Gamma(D/2)}{\pi^{D/2} R^D}(1-2^{-D})\zeta(D)$ ($\frac{\pi^2}{48 R^4}$ in $D=4$).
+3. **Scherk–Schwarz Schwinger/Bessel identity (`arXiv:2412.01914v1` Eqs. (2.15)–(2.19)).** With $D$ noncompact dimensions and $\nu_c = 1$ compact Scherk–Schwarz circle of radius $R$ (total large dimension $D_{\mathrm{tot}} = D + 1$, Bessel index $s = (D+1)/2$, $x = 2\pi M_1 R$, and $\alpha'=1$ in Eq. (2.15)), the circle volume factor $R$ yields the exact $w = +1$ massive contribution
+
+   $$I_{\mathrm{SS}}^{\mathrm{massive}}(D, \nu_c=1; R, M_1) = \frac{R}{(2\pi)^D}\int_0^\infty \frac{dt}{t^{(D+1)/2+1}}\,e^{-\pi R^2/t - \pi M_1^2 t} = \frac{2^{1-\frac{D+1}{2}}}{(2\pi R)^D\,\pi^{\frac{D+1}{2}}}\,x^{\frac{D+1}{2}} K_{\frac{D+1}{2}}(x) = \frac{2}{(2\pi)^D}\left(\frac{M_1}{R}\right)^{\frac{D}{2}}\sqrt{M_1 R}\,K_{\frac{D+1}{2}}(x),$$
+
+   which approaches $(2\pi)^{-D}(M_1/R)^{D/2} e^{-2\pi M_1 R} \propto R^{-D/2} e^{-x}$ as $x \to \infty$ (matching `2412.01914v1` Eqs. (1.2), (2.18)–(2.19); summing $w = \pm 1$ doubles this). Direct 45-dps quadrature confirms this identity to $1.16\times 10^{-46}$ ($D=4, s=5/2$), $9.64\times 10^{-47}$ ($D=9, s=5$, 10D heterotic on $S^1$), and $8.80\times 10^{-47}$ ($D=10, s=11/2$). In $D=4, \nu_c=1$ ($s=5/2$), SymPy verifies the elementary form $x^{5/2} K_{5/2}(x) = \sqrt{\pi/2}\,e^{-x}(x^2 + 3x + 3)$ (large-$R$ asymptotic error `20.49%` at $R=2, M_1=1$, $x = 4\pi$). Taking $M_1 \to 0$ ($\lim_{x\to 0^+} 2^{1-s} x^s K_s(x) = \Gamma(s)$) and summing over all odd $w \in \mathbb{Z}$ gives the massless Casimir sum (`Eq. (2.16)`):
+
+   $$I_{\mathrm{SS}}^{\mathrm{massless}}(D, \nu_c=1; R) = \frac{2\,\Gamma\!\left(\frac{D+1}{2}\right)}{(2\pi R)^D\,\pi^{\frac{D+1}{2}}}\bigl(1 - 2^{-(D+1)}\bigr)\zeta(D+1),$$
+
+   equal to $\frac{93\,\zeta(5)}{1024\pi^6 R^4}$ for $D=4, \nu_c=1$ (`6.12227e-6` at $R=2$). *(Index $s = D/2$ applies instead only when $D_{\mathrm{tot}} = D$ includes the circle, i.e., $D - 1$ noncompact dimensions plus 1 circle of circumference $L = 2\pi R$; for example, $D=3, \nu_c=1$ has $s = 2$ and gives $\frac{\pi^2}{48 L^3}$, `1.03616e-4` at $R=2$.)*
 
 4. **Wilson-score 95% CIs on `2407.19980v2` Table 5.** Recomputing all frequencies from $N = 10^9$ matches the published figures; positive $\Lambda_1$ at unfixed dilaton remains a runaway ($c = 2\sqrt{2}$ per Theorem 1), not a stabilized dS vacuum. See `scripts/prove_theorem_4.py` and `data/results_t4.json`.
 
@@ -114,26 +122,31 @@ $$R_* = \frac{D_R(2\alpha_1 - \alpha_2)}{4\pi M_1 \alpha_2}, \qquad \frac{d^2}{d
 Since $V_{\mathrm{eff}}(R) < 0$, the Schur complement $S_{RR} = \det H / H_{\phi\phi} = -|V_{\mathrm{eff}}| \frac{d^2}{dR^2}\ln|V_{\mathrm{eff}}| > 0$ and $H_{\phi\phi} > 0$, confirming a **true local AdS minimum** in the asymptotic model.
 
 2. **Frame-consistency audit.**
-   - Mixed 10D-frame / $D_R=4$ (`2412.01914v1` Eqs. (1.5),(1.11),(1.12)): $\alpha = (5/2, 9/2), D_R = 4 \implies R_* = \frac{1}{9\pi M_1}$, $g_s \approx 0.023589\sqrt{A/B}$ (pub `0.023`), $\Lambda_* \approx -0.024316\, A(A/B)^{5/4} M_1^4$ (pub `-0.024`), and $2\pi M_1 R_* = 2/9 \approx 0.2222 \ll 1$.
-   - Consistent 4D frame ($\alpha = (4, 6), D_R = 4$): $R_* = \frac{1}{3\pi M_1}$ ($3\times$ larger, still $2\pi M_1 R_* = 2/3 < 1$).
-   - Consistent 10D frame ($\alpha = (5/2, 9/2), D_R = 10$): $R_* = \frac{5}{18\pi M_1}$ ($2\pi M_1 R_* = 5/9 < 1$).
+   - Mixed 10D-frame / $D=4, \nu_c=1$ (`2412.01914v1` Eqs. (1.5),(1.11),(1.12), $s=5/2$): $\alpha = (5/2, 9/2), D = 4 \implies R_* = \frac{1}{9\pi M_1}$, $g_s \approx 0.023589\sqrt{A/B}$ (pub `0.023`), $\Lambda_* \approx -0.024316\, A(A/B)^{5/4} M_1^4$ (pub `-0.024`), and $2\pi M_1 R_* = 2/9 \approx 0.2222 \ll 1$.
+   - Consistent 4D frame ($\alpha = (4, 6), D = 4, \nu_c = 1, s = 5/2$): $R_* = \frac{1}{3\pi M_1}$ ($3\times$ larger, still $2\pi M_1 R_* = 2/3 < 1$).
+   - Consistent 10D heterotic on $S^1$ ($\alpha = (5/2, 9/2), D = 9$ noncompact $+ \nu_c = 1$ circle, $s = 5$): $R_* = \frac{1}{4\pi M_1}$ ($2\pi M_1 R_* = 1/2 < 1$).
+   - Formal 10D exponents with $D = 10$ noncompact $+ \nu_c = 1$ circle ($s = 11/2$): $R_* = \frac{5}{18\pi M_1}$ ($2\pi M_1 R_* = 5/9 < 1$).
 
-3. **Exact Bessel obstruction & true asymptotic power.** Using the true large-$R$ asymptotic power $R^{-(D_R+1)/2} e^{-2\pi M_1 R}$ shifts the mixed-frame root negative ($2\pi M_1 R_* = -5/18 < 0$). Replacing the asymptotic with the exact Schwinger kernel $2(M_1/R)^\nu K_\nu(2\pi M_1 R)$ ($\nu = D_R/2$) and using $K_{\nu+1}(x) = K_{\nu-1}(x) + \frac{2\nu}{x} K_\nu(x)$ gives
+3. **Exact Scherk–Schwarz Bessel $K_{(D+1)/2}$ obstruction (*Revision 2 correction*).** *Withdrawal:* earlier Revision 0/1 drafts omitted the circle volume factor $R$ in the Schwinger exponent (using index $D/2$ instead of $(D+1)/2$) and consequently claimed that the true large-$R$ asymptotic power for $D$ noncompact dimensions plus one circle is $R^{-(D+1)/2} e^{-2\pi M_1 R}$ and that the mixed-frame root shifts to $2\pi M_1 R_* = -5/18$. Both claims are **withdrawn**. Per `arXiv:2412.01914v1` Eqs. (2.15)–(2.19), with $D$ noncompact dimensions and $\nu_c = 1$ circle, $s = (D+1)/2$ and $x = 2\pi M_1 R$, so
 
-$$\frac{\partial_R \ln|L_1^{\mathrm{Bessel}}(R)|}{\partial_R \ln|L_2(R)|} = 1 + \frac{x}{D_R}\frac{K_{\nu-1}(x)}{K_\nu(x)} > 1 > \frac{\alpha_1}{\alpha_2} \qquad \forall\, x > 0.$$
+   $$L_1^{\mathrm{Bessel}}(R) = -\frac{\tilde{A}}{R^D}\,x^s K_s(x) \xrightarrow{x \gg 1} -A\left(\frac{M_1}{R}\right)^{D/2} e^{-2\pi M_1 R}, \qquad \tilde{A} = A\sqrt{\frac{2}{\pi}}\,(2\pi)^{-D/2},$$
 
-Hence the exact Bessel kernel admits **no** two-loop Banks–Zaks stationary point at any $R > 0$.
+   confirming `Eq. (1.2)` asymptotically and keeping the asymptotic mixed-frame root at $2\pi M_1 R_* = 2/9 > 0$ (though the exact $s=5/2$ kernel is $75.25\times$ larger than the asymptotic there, and $12.25\times$ larger at $x_* = 2/3$). Using $\frac{d}{dx}[x^s K_s(x)] = -x^s K_{s-1}(x)$ (for all $s > 0, x > 0$), SymPy proves the exact two-loop ratio
 
-4. **Exact Bessel three-loop (and all-loop massless-Casimir) dS no-go (Revision 1 withdrawal of asymptotic ansatz).** *Withdrawal:* an earlier draft applied the large-$R$ asymptotic $L_1 = A R^{-2} e^{-2\pi M_1 R}$ at $x = 2\pi M_1 R < 2$ and reported a three-loop stationary point in $x_* \in (4/3, 2)$ (saddle at $\xi = 0.94$). That result is **withdrawn** because $R^4 L_1^{\mathrm{asymp}} \propto x^2 e^{-x}$ has $\frac{d}{dx}(x^2 e^{-x}) = x(2-x)e^{-x} > 0$ on $(0, 2)$, spuriously increasing and peaking at $x = 2$, whereas the exact Schwinger/Bessel kernel behaves oppositely. With the exact kernel ($D_R = 2\nu$, $x = 2\pi M_1 R > 0$, $\tilde{A} = \frac{2A}{(2\pi)^\nu}$),
+   $$\frac{\partial_R \ln|L_1^{\mathrm{Bessel}}(R)|}{\partial_R \ln|L_2(R)|} = 1 + \frac{x}{D}\,\frac{K_{(D-1)/2}(x)}{K_{(D+1)/2}(x)} > 1 > \frac{\alpha_1}{\alpha_2} \qquad \forall\, x > 0.$$
 
-   $$L_1^{\mathrm{Bessel}}(R) = 2A\left(\frac{M_1}{R}\right)^\nu K_\nu(2\pi M_1 R) = \frac{\tilde{A}}{R^{D_R}}\, x^\nu K_\nu(x) \xrightarrow{D_R=4} \frac{A}{2\pi^2 R^4}\, x^2 K_2(x),$$
+   For $D=4, \nu_c=1$ ($s=5/2$), this simplifies to the exact rational function $1 + \frac{x^2(x+1)}{4(x^2+3x+3)}$ (approaching $\frac{1}{2} + \frac{x}{4} + \mathcal{O}(x^{-1})$ at large $x$, equal to `1.004061` at $x_* = 2/9$ and `1.034014` at $x_* = 2/3$, strictly $> 1$ everywhere). Hence the exact Bessel kernel admits **no** two-loop Banks–Zaks stationary point at any $R > 0$. *(Index $s = D/2$ applies only when $D_{\mathrm{tot}} = D$ includes the circle, i.e., $D - 1$ noncompact dimensions plus 1 circle, giving $R^{-(D-1)} x^{D/2} K_{D/2}(x)$ and ratio $1 + \frac{x}{D-1}\frac{K_{D/2-1}(x)}{K_{D/2}(x)} > 1$.)*
 
-   and purely massless higher-loop Casimir terms $L_{k \ge 2}(R) = c_k / R^{D_R}$ (in $D_R = 4$, $V(\phi, R) = R^{-4}[\tilde{A}\, x^2 K_2(x) e^{4\phi} - B e^{6\phi} + C e^{8\phi}]$), SymPy proves the exact identities
+4. **Exact Bessel three-loop (and all-loop massless-Casimir) dS no-go (*Revision 1 withdrawal, restated with $s=(D+1)/2$ in Revision 2*).** *Withdrawal:* the Revision 0 asymptotic-ansatz calculation ($L_1 = A R^{-2} e^{-2\pi M_1 R}$ at $x = 2\pi M_1 R < 2$, which spuriously found $x_* \in (4/3, 2)$ and a $\xi = 0.94$ saddle because $x^2 e^{-x}$ increases on $(0, 2)$ and peaks at $x = 2$) remains **withdrawn**. With the exact Scherk–Schwarz Bessel kernel for $D$ noncompact dimensions and $\nu_c = 1$ circle ($s = (D+1)/2$, $x = 2\pi M_1 R > 0$, $\tilde{A} = A\sqrt{2/\pi}\,(2\pi)^{-D/2}$),
 
-   $$\frac{d}{dx}\bigl[x^2 K_2(x)\bigr] = -x^2 K_1(x) < 0, \qquad \frac{d}{dx}\bigl[x^\nu K_\nu(x)\bigr] = -x^\nu K_{\nu-1}(x) < 0 \qquad (\forall\, x > 0,\, \nu > 0),$$
+   $$L_1^{\mathrm{Bessel}}(R) = \frac{\tilde{A}}{R^D}\,x^s K_s(x) \xrightarrow{D=4,\,s=5/2} \frac{A}{4\pi^2 R^4}\sqrt{\frac{2}{\pi}}\,x^{5/2} K_{5/2}(x) = \frac{A}{4\pi^2 R^4}\,e^{-x}(x^2 + 3x + 3),$$
 
-   so $x^2 K_2(x)$ strictly decreases monotonically from $2^-$ (as $x \to 0^+$) to $0$ (as $x \to \infty$). Differentiating $V(\phi, R)$ directly gives
+   and purely massless higher-loop Casimir terms $L_{k \ge 2}(R) = c_k / R^D$, SymPy proves the exact identities
 
-   $$\partial_R V(\phi, R) = -\frac{D_R}{R} V(\phi, R) - \frac{2\pi M_1}{R^{D_R}} \tilde{A}\, e^{\alpha_1\phi}\, x^\nu K_{\nu-1}(x).$$
+   $$\frac{d}{dx}\bigl[x^{5/2} K_{5/2}(x)\bigr] = -x^{5/2} K_{3/2}(x) = -\sqrt{\frac{\pi}{2}}\,e^{-x}(x^2 + x) < 0, \qquad \frac{d}{dx}\bigl[x^s K_s(x)\bigr] = -x^s K_{s-1}(x) < 0 \qquad (\forall\, x > 0,\, s > 0).$$
 
-   By Theorem 1, any three-term dS local minimum in $\phi$ requires $c_1 > 0$ (hence $A > 0$, $\tilde{A} > 0$). Therefore, at every point with $V(\phi, R) \ge 0$ and $R > 0$, both terms are non-positive and the second is strictly negative, forcing $\partial_R V(\phi, R) < 0$ strictly. Consequently, **no three-loop (or higher-loop with purely $R^{-D_R}$ massless Casimir terms) de Sitter or Minkowski stationary point exists at any $R > 0$**. Verified symbolically and across an 80-dps monotonicity grid ($x \in [10^{-3}, 20]$, $\nu = 2, 5$) and sampled $\xi = 0.94$ dS $\phi$-minima in `scripts/prove_theorem_5.py` and `data/results_t5.json`.
+   Thus $x^{5/2} K_{5/2}(x)$ strictly decreases monotonically from $3\sqrt{\pi/2} \approx 3.759942$ (as $x \to 0^+$, so $R^4 L_1^{\mathrm{Bessel}} \to \frac{3A}{4\pi^2}$) to $0$ (as $x \to \infty$), and the general $s > 0$ identity covers both $s = (D+\nu_c)/2$ ($D$ noncompact + $\nu_c$ circles) and $s = D_{\mathrm{tot}}/2$ ($D_{\mathrm{tot}} - 1$ noncompact + 1 circle). Differentiating $V(\phi, R)$ directly gives
+
+   $$\partial_R V(\phi, R) = -\frac{D}{R}\,V(\phi, R) - \frac{2\pi M_1}{R^D}\,\tilde{A}\,e^{\alpha_1\phi}\,x^s K_{s-1}(x).$$
+
+   By Theorem 1, any three-term dS local minimum in $\phi$ requires $c_1 > 0$ (hence $A > 0$, $\tilde{A} > 0$). Therefore, at every point with $V(\phi, R) \ge 0$ and $R > 0$, both terms are non-positive and the second is strictly negative, forcing $\partial_R V(\phi, R) < 0$ strictly. Consequently, **no three-loop (or higher-loop with purely $R^{-D}$ massless Casimir terms) de Sitter or Minkowski stationary point exists at any $R > 0$**. Verified symbolically and across an 80-dps monotonicity grid ($x \in [10^{-3}, 20]$, $s = 5/2, 5, 11/2$; elementary error $\le 2.24\times 10^{-81}$, FD rel err $\le 4.99\times 10^{-45}$) and sampled $\xi = 0.94$ dS $\phi$-minima (e.g., at $x = 1.5$, $\frac{d}{dx}[x^{5/2} K_{5/2}(x)] = -1.048696$, $V = 4.90910\times 10^{-6}$, $\partial_R V = -2.63918\times 10^{-4} < 0$) in `scripts/prove_theorem_5.py` and `data/results_t5.json`.

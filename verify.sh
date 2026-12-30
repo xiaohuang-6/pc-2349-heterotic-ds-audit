@@ -45,7 +45,7 @@ g++ -std=c++17 -O2 -Wall -Wextra -Werror scripts/crosscheck.cpp -o /tmp/pc2349_c
 /tmp/pc2349_crosscheck_$$ data/crosscheck_results.json
 rm -f /tmp/pc2349_crosscheck_$$
 
-echo "=== [7/7] Full integrity, manifest & 36-test adversarial tamper suite ==="
+echo "=== [7/7] Full integrity, manifest & 39-test adversarial tamper suite ==="
 "$PYTHON" -B scripts/check_all.py
 
 PYC_COUNT="$(find "$ROOT" -maxdepth 4 \( -name '*.pyc' -o -name '*.pyo' -o -name '__pycache__' \) | wc -l)"
